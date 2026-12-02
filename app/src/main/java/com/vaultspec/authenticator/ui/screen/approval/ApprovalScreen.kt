@@ -49,14 +49,14 @@ import java.time.Instant
 fun ApprovalOverlay(approvals: ApprovalManager, activity: FragmentActivity) {
     val pending by approvals.pending.collectAsState()
     // The request being shown; kept after answering so the outcome can be read
-    var shown by remember { mutableStateOf<CloudSignInRequest?>(null) }
+    var shown by remember { mutableStateOf<ApprovalManager.Pending?>(null) }
     var outcome by remember { mutableStateOf<Outcome?>(null) }
     LaunchedEffect(pending) {
-        pending?.let { if (it.id != shown?.id) { shown = it; outcome = null } }
+        pending?.let { if (it.request.id != shown?.request?.id) { shown = it; outcome = null } }
     }
     val request = shown ?: return
     ApprovalScreen(
-        request = request,
+        pending = request,
         outcome = outcome,
         activity = activity,
         approvals = approvals,
@@ -71,13 +71,14 @@ fun ApprovalOverlay(approvals: ApprovalManager, activity: FragmentActivity) {
 
 @Composable
 private fun ApprovalScreen(
-    request: CloudSignInRequest,
+    pending: ApprovalManager.Pending,
     outcome: Outcome?,
     activity: FragmentActivity,
     approvals: ApprovalManager,
     onOutcome: (Outcome) -> Unit,
     onClose: () -> Unit,
 ) {
+    val request = pending.request
     val extra = LocalVaultSpecColors.current
     val scope = rememberCoroutineScope()
     var working by remember(request.id) { mutableStateOf(false) }
@@ -97,7 +98,7 @@ private fun ApprovalScreen(
         error = null
         scope.launch {
             try {
-                onOutcome(approvals.answer(request, number))
+                onOutcome(approvals.answer(pending, number))
                 com.vaultspec.authenticator.approval.SignInRequestService.cancelNotification(activity)
             } catch (e: Exception) {
                 error = e.message ?: "Something went wrong. Try again."
@@ -137,7 +138,7 @@ private fun ApprovalScreen(
                     Spacer(Modifier.height(20.dp))
                     Title("Sign in to ${request.app}?")
                     Spacer(Modifier.height(8.dp))
-                    Body("Tap the number shown on the screen you're signing in on. If you aren't signing in, tap Deny.")
+                    Body("${pending.label}\n\nTap the number shown on the screen you're signing in on. If you aren't signing in, tap Deny.")
                     Spacer(Modifier.height(32.dp))
                     Row(horizontalArrangement = Arrangement.spacedBy(14.dp), modifier = Modifier.fillMaxWidth()) {
                         request.choices.forEach { number ->

@@ -1,6 +1,8 @@
 package com.vaultspec.authenticator.ui.screen.addaccount
 
 import android.content.Context
+import android.widget.Toast
+import com.vaultspec.authenticator.approval.ApprovalManager
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.vaultspec.authenticator.data.db.CategoryDao
@@ -34,12 +36,15 @@ data class AddAccountUiState(
     val error: String? = null,
     val isSaved: Boolean = false,
     val showAddCategoryDialog: Boolean = false,
+    /** From VaultSpec Pass's setup QR: claimed after saving so this phone can approve sign-ins. */
+    val approveToken: String? = null,
 )
 
 @HiltViewModel
 class AddAccountViewModel @Inject constructor(
     private val tokenRepository: TokenRepository,
     private val categoryDao: CategoryDao,
+    private val approvals: ApprovalManager,
     @ApplicationContext private val appContext: Context,
 ) : ViewModel() {
 
@@ -113,11 +118,21 @@ class AddAccountViewModel @Inject constructor(
                 algorithm = account.algorithm,
                 digits = account.digits,
                 period = account.period,
+                approveToken = OtpAccount.approveTokenOf(uri),
                 error = null,
             )
         } catch (e: Exception) {
             _state.value = _state.value.copy(error = "Invalid QR code: ${e.message}")
         }
+    }
+
+    private fun announce(result: ApprovalManager.ClaimResult) {
+        val text = when (result) {
+            ApprovalManager.ClaimResult.Claimed -> "This phone can now approve VaultSpec Pass sign-ins"
+            ApprovalManager.ClaimResult.NotSignedIn -> "Sign in to VaultSpec to approve sign-ins"
+            is ApprovalManager.ClaimResult.Failed -> result.message
+        }
+        Toast.makeText(appContext, text, Toast.LENGTH_LONG).show()
     }
 
     fun onSave() {
@@ -143,7 +158,9 @@ class AddAccountViewModel @Inject constructor(
                     period = s.period,
                     category = s.category,
                 )
-                tokenRepository.addAccount(account)
+                val id = tokenRepository.addAccount(account)
+                // The code is saved either way; approving sign-ins is set up on top when possible
+                s.approveToken?.let { token -> announce(approvals.claim(id, token)) }
                 _state.value = _state.value.copy(isLoading = false, isSaved = true)
             } catch (e: Exception) {
                 _state.value = _state.value.copy(

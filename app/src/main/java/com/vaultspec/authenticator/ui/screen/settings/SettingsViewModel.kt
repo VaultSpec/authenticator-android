@@ -3,9 +3,7 @@ package com.vaultspec.authenticator.ui.screen.settings
 import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.vaultspec.authenticator.approval.ApprovalManager
 import com.vaultspec.authenticator.backup.AutoBackupScheduler
-import com.vaultspec.authenticator.cloud.CloudException
 import com.vaultspec.authenticator.backup.BackupManager
 import com.vaultspec.authenticator.backup.CloudBackupManager
 import com.vaultspec.authenticator.backup.ExistingCloudBackupException
@@ -67,8 +65,6 @@ data class SettingsUiState(
     val cloudBusy: Boolean = false,
     val cloudDialog: CloudDialog? = null,
     val cloudPassword: String = "",
-    // Approving sign-ins to VaultSpec Pass
-    val approverEnabled: Boolean = false,
 )
 
 /** Which cloud dialog is open. [cloudPassword][SettingsUiState.cloudPassword] holds its input. */
@@ -81,8 +77,6 @@ enum class CloudDialog {
     Restore,
     /** Asks for the account password to delete the account. */
     DeleteAccount,
-    /** Two-step sign-in is on: asks for an authenticator or recovery code to approve sign-ins here. */
-    ApproverCode,
 }
 
 @HiltViewModel
@@ -94,7 +88,6 @@ class SettingsViewModel @Inject constructor(
     private val cloudApi: CloudApi,
     private val cloudBackupManager: CloudBackupManager,
     private val autoBackupScheduler: AutoBackupScheduler,
-    private val approvals: ApprovalManager,
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(SettingsUiState(
@@ -118,7 +111,6 @@ class SettingsViewModel @Inject constructor(
         cloudEmail = cloudApi.email.takeIf { cloudApi.isSignedIn },
         cloudBackupEnabled = cloudBackupManager.isEnabled,
         cloudLastBackupAt = prefs.cloudLastBackupAt,
-        approverEnabled = approvals.enabled.value,
     ))
     val state: StateFlow<SettingsUiState> = _state.asStateFlow()
 
@@ -392,37 +384,7 @@ class SettingsViewModel @Inject constructor(
             cloudBackupEnabled = cloudBackupManager.isEnabled,
             cloudLastBackupAt = prefs.cloudLastBackupAt,
             localLastBackupAt = prefs.localLastBackupAt,
-            approverEnabled = approvals.enabled.value,
         )
-    }
-
-    // --- Approving sign-ins ---
-
-    /** Turns approving sign-ins to VaultSpec Pass on this phone on or off. */
-    fun onApproverToggle(enabled: Boolean) {
-        if (!enabled) {
-            cloudCall(onSuccess = { "This phone no longer approves sign-ins" }) { approvals.disable() }
-            return
-        }
-        cloudCall(
-            onSuccess = { "This phone can now approve sign-ins" },
-            onError = { e ->
-                if (e is CloudException && e.code == "code_required") {
-                    _state.value = _state.value.copy(cloudBusy = false, cloudDialog = CloudDialog.ApproverCode, cloudPassword = "")
-                    true
-                } else false
-            },
-        ) { approvals.enable() }
-    }
-
-    /** Finishes turning approving on with an authenticator or recovery code. */
-    fun onApproverCodeSubmit() {
-        val code = _state.value.cloudPassword.trim()
-        if (code.isEmpty()) {
-            _state.value = _state.value.copy(error = "Enter a code from your authenticator app, or a recovery code")
-            return
-        }
-        cloudCall(onSuccess = { "This phone can now approve sign-ins" }) { approvals.enable(code) }
     }
 
     fun onCloudPasswordChange(value: String) {
@@ -488,7 +450,6 @@ class SettingsViewModel @Inject constructor(
     }
 
     fun onCloudSignOut() = cloudCall(onSuccess = { "Signed out" }) {
-        approvals.disable()
         withContext(Dispatchers.IO) { cloudApi.logout() }
         cloudBackupManager.disable()
     }
@@ -501,7 +462,6 @@ class SettingsViewModel @Inject constructor(
         }
         cloudCall(onSuccess = { "Account and cloud backups deleted" }) {
             withContext(Dispatchers.IO) { cloudApi.deleteAccount(password) }
-            approvals.clearLocal()
             cloudBackupManager.disable()
         }
     }
@@ -536,10 +496,6 @@ class SettingsViewModel @Inject constructor(
             }
             refreshCloudState()
         }
-    }
-
-    fun onShowMessage(text: String) {
-        _state.value = _state.value.copy(message = text)
     }
 
     fun clearMessage() {

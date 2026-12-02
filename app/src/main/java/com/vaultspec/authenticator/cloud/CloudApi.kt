@@ -148,16 +148,18 @@ class CloudApi @Inject constructor(
     // ── Approving sign-ins ──
 
     /**
-     * Adds this phone as an approver for sign-ins to VaultSpec Pass. [code] is an authenticator or
-     * recovery code, needed when the account has two-step sign-in on (error "code_required").
+     * Claims the `vsapprove` token from VaultSpec Pass's authenticator setup QR, making this phone an
+     * approver for that account. Needs the session of the same account: "wrong_account" otherwise,
+     * "claim_expired" once the setup window has passed. The other approver calls carry only the
+     * returned secret.
      */
-    fun enrollApprover(platform: String, pushToken: String?, code: String?): CloudApprover {
+    fun claimApprover(token: String, platform: String, pushToken: String?): CloudApprover {
         val body = buildMap {
+            put("token", token)
             put("platform", platform)
             if (pushToken != null) put("pushToken", pushToken)
-            if (!code.isNullOrBlank()) put("code", code.trim())
         }
-        return gson.fromJson(call("POST", "/v1/approvers", body, auth = true), CloudApprover::class.java)
+        return gson.fromJson(call("POST", "/v1/approvers/claim", body, auth = true), CloudApprover::class.java)
     }
 
     fun updateApprover(secret: String, platform: String, pushToken: String?) {
@@ -166,16 +168,16 @@ class CloudApi @Inject constructor(
             put("platform", platform)
             if (pushToken != null) put("pushToken", pushToken)
         }
-        call("PUT", "/v1/approvers/self", body, auth = true)
+        call("PUT", "/v1/approvers/self", body)
     }
 
     fun removeApprover(secret: String) {
-        call("POST", "/v1/approvers/self/remove", mapOf("secret" to secret), auth = true)
+        call("POST", "/v1/approvers/self/remove", mapOf("secret" to secret))
     }
 
     /** The sign-in waiting for this phone's answer, if any. */
     fun pendingApproval(secret: String): CloudSignInRequest? =
-        gson.fromJson(call("POST", "/v1/approvals/pending", mapOf("secret" to secret), auth = true), CloudPendingApproval::class.java)
+        gson.fromJson(call("POST", "/v1/approvals/pending", mapOf("secret" to secret)), CloudPendingApproval::class.java)
             .request
 
     /** "approved", or "denied" (a wrong [number] also denies the request). */
@@ -185,7 +187,7 @@ class CloudApi @Inject constructor(
             put("decision", if (number != null) "approve" else "deny")
             if (number != null) put("number", number)
         }
-        return gson.fromJson(call("POST", "/v1/approvals/$id", body, auth = true), CloudApprovalDecision::class.java)
+        return gson.fromJson(call("POST", "/v1/approvals/$id", body), CloudApprovalDecision::class.java)
     }
 
     // ── Transport ──

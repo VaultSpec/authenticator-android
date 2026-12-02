@@ -55,7 +55,7 @@ class MainActivity : FragmentActivity() {
 
         prefs.initThemeFlows()
         updateScreenshotPolicy()
-        if (approvals.enabled.value) SignInRequestService.createChannel(this)
+        if (approvals.hasApprovers) SignInRequestService.createChannel(this)
 
         setContent {
             val themeMode by prefs.themeModeFlow.collectAsState()
@@ -96,7 +96,7 @@ class MainActivity : FragmentActivity() {
         super.onResume()
         updateScreenshotPolicy()
         // Look for a sign-in waiting on this phone whenever the app comes to the front
-        if (approvals.enabled.value) lifecycleScope.launch { approvals.refresh() }
+        if (approvals.hasApprovers) lifecycleScope.launch { approvals.refresh() }
     }
 
     override fun onPause() {

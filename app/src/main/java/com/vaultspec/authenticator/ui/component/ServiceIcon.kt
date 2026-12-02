@@ -186,6 +186,17 @@ fun ServiceIcon(
     val context = LocalContext.current
     val shape = RoundedCornerShape(size * 0.26f)
 
+    // VaultSpec Pass's own codes get its logo, bundled, with no lookup
+    if (issuer.trim().equals(com.vaultspec.authenticator.data.model.OtpAccount.PASS_ISSUER, ignoreCase = true)) {
+        androidx.compose.foundation.Image(
+            painter = androidx.compose.ui.res.painterResource(com.vaultspec.authenticator.R.drawable.vaultspec_pass_logo),
+            contentDescription = issuer,
+            contentScale = ContentScale.Crop,
+            modifier = modifier.size(size).clip(shape),
+        )
+        return
+    }
+
     // null = lookup still running
     val lookup by produceState(
         initialValue = BrandIconPack.cached(issuer)?.let { BrandLookup(it) }

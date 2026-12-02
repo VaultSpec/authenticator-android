@@ -50,6 +50,7 @@ class HomeViewModel @Inject constructor(
     private val categoryDao: CategoryDao,
     private val prefs: AppPreferencesManager,
     private val autoBackupScheduler: AutoBackupScheduler,
+    private val approvals: com.vaultspec.authenticator.approval.ApprovalManager,
     @ApplicationContext private val appContext: Context,
 ) : ViewModel() {
 
@@ -173,6 +174,8 @@ class HomeViewModel @Inject constructor(
     fun onDeleteToken(entry: TokenEntry) {
         viewModelScope.launch {
             tokenRepository.deleteToken(entry)
+            // A code that approved VaultSpec Pass sign-ins stops doing so
+            approvals.remove(entry.id)
         }
     }
 

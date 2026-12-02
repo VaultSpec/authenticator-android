@@ -76,3 +76,9 @@ data class CloudApprovalDecision(
     @SerializedName("status") val status: String,
     @SerializedName("reason") val reason: String?,
 )
+
+/** A code on this phone that approves sign-ins: Cloud's secret and the push token Cloud has. Never leaves the device. */
+data class StoredApprover(
+    @SerializedName("secret") val secret: String,
+    @SerializedName("pushToken") val pushToken: String?,
+)

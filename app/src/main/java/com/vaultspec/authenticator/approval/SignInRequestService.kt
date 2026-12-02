@@ -40,7 +40,7 @@ class SignInRequestService : FirebaseMessagingService() {
 
     override fun onMessageReceived(message: RemoteMessage) {
         val data = message.data
-        if (data["type"] != TYPE_SIGN_IN_REQUEST || !approvals.enabled.value) return
+        if (data["type"] != TYPE_SIGN_IN_REQUEST || !approvals.hasApprovers) return
         showNotification(
             this,
             title = data["title"] ?: "Sign-in request",

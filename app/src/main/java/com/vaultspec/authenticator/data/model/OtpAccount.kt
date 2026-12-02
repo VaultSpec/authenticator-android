@@ -45,6 +45,21 @@ data class OtpAccount(
             )
         }
 
+        /**
+         * The one-time `vsapprove` token in VaultSpec Pass's setup QR, if any. It sets this phone up to
+         * approve sign-ins and is never stored with the code: [fromUri] ignores it.
+         */
+        fun approveTokenOf(uri: String): String? {
+            val query = uri.substringAfter('?', "")
+            if (query.isEmpty()) return null
+            return runCatching { parseQueryParams(query)[APPROVE_PARAM] }.getOrNull()?.takeIf { it.isNotBlank() }
+        }
+
+        const val APPROVE_PARAM = "vsapprove"
+
+        /** VaultSpec Pass's own codes, shown with its logo. */
+        const val PASS_ISSUER = "VaultSpec Pass"
+
         private fun parseQueryParams(query: String): Map<String, String> {
             return query.split("&").associate {
                 val (key, value) = it.split("=", limit = 2)
