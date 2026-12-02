@@ -29,6 +29,7 @@ import androidx.core.content.ContextCompat
 import androidx.fragment.app.FragmentActivity
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.vaultspec.authenticator.backup.AutoBackupScheduler
+import com.vaultspec.authenticator.ui.screen.approval.canConfirmWithDevice
 import com.vaultspec.authenticator.ui.component.AppIcons
 import com.vaultspec.authenticator.ui.component.ErrorText
 import com.vaultspec.authenticator.ui.component.GroupCard
@@ -287,6 +288,25 @@ fun SettingsScreen(
                         },
                         enabled = state.cloudBackupEnabled && !state.cloudBusy,
                         onClick = viewModel::onCloudBackupNow,
+                    )
+                    GroupDivider()
+                    SettingsToggleItem(
+                        icon = AppIcons.ShieldCheck,
+                        iconColor = accent,
+                        title = "Approve sign-ins on this phone",
+                        subtitle = "Confirm VaultSpec Pass sign-ins here instead of entering a code",
+                        checked = state.approverEnabled,
+                        onCheckedChange = { enabled ->
+                            val activity = context as? FragmentActivity
+                            if (enabled && activity != null && !canConfirmWithDevice(activity)) {
+                                viewModel.onShowMessage("Set a screen lock on this phone first")
+                            } else {
+                                // The request arrives as a notification
+                                if (enabled) askForNotifications()
+                                viewModel.onApproverToggle(enabled)
+                            }
+                        },
+                        enabled = !state.cloudBusy,
                     )
                     GroupDivider()
                     SettingsItem(
@@ -592,6 +612,26 @@ fun SettingsScreen(
                 onValueChange = viewModel::onCloudPasswordChange,
                 label = "Account Password",
                 isPassword = true,
+                onSurface = true,
+            )
+            state.error?.let { ErrorText(it) }
+        }
+
+        CloudDialog.ApproverCode -> VaultDialog(
+            title = "Approve Sign-ins",
+            message = "Your account has two-step sign-in on. Enter the 6-digit code from your " +
+                "authenticator app, or one of your recovery codes, to let this phone approve sign-ins.",
+            icon = AppIcons.ShieldCheck,
+            confirmText = "Turn On",
+            loading = state.cloudBusy,
+            onConfirm = viewModel::onApproverCodeSubmit,
+            onDismiss = viewModel::onDismissCloudDialog,
+        ) {
+            VaultTextField(
+                value = state.cloudPassword,
+                onValueChange = viewModel::onCloudPasswordChange,
+                label = "Code",
+                placeholder = "123456 or xxxxx-xxxxx",
                 onSurface = true,
             )
             state.error?.let { ErrorText(it) }

@@ -7,6 +7,16 @@ plugins {
     id("com.google.dagger.hilt.android")
 }
 
+// Push notifications for sign-in approvals use Firebase Cloud Messaging. Its config is
+// app/google-services.json, downloaded from the Firebase console (Project settings > Your apps >
+// com.vaultspec.authenticator). Without it the app still builds and works: approving sign-ins
+// falls back to showing requests when the app is opened (platform "none"), with no notification.
+if (file("google-services.json").exists()) {
+    apply(plugin = "com.google.gms.google-services")
+} else {
+    logger.lifecycle("app/google-services.json not found: building without push notifications for sign-in approvals")
+}
+
 val keystorePropertiesFile = rootProject.file("keystore.properties")
 val keystoreProperties = Properties().apply {
     if (keystorePropertiesFile.exists()) {
@@ -139,6 +149,10 @@ dependencies {
 
     // HTTP client for VaultSpec Cloud (same version Coil already brings in)
     implementation("com.squareup.okhttp3:okhttp:4.12.0")
+
+    // Firebase Cloud Messaging: sign-in approval notifications (see google-services.json above)
+    implementation(platform("com.google.firebase:firebase-bom:35.0.2"))
+    implementation("com.google.firebase:firebase-messaging")
 
     // Gson for JSON serialization
     implementation("com.google.code.gson:gson:2.11.0")

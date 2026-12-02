@@ -161,6 +161,16 @@ class AppPreferencesManager @Inject constructor(
         get() = prefs.getBoolean(KEY_CLOUD_BACKUP_PENDING, false)
         set(value) = prefs.edit().putBoolean(KEY_CLOUD_BACKUP_PENDING, value).apply()
 
+    /** Set while this phone approves sign-ins to VaultSpec Pass; identifies it to Cloud. */
+    var approverSecret: String?
+        get() = prefs.getString(KEY_APPROVER_SECRET, null)
+        set(value) = putOrRemove(KEY_APPROVER_SECRET, value)
+
+    /** The push token last sent to Cloud, so a new one is only sent when it changes. */
+    var approverPushToken: String?
+        get() = prefs.getString(KEY_APPROVER_PUSH_TOKEN, null)
+        set(value) = putOrRemove(KEY_APPROVER_PUSH_TOKEN, value)
+
     private fun putOrRemove(key: String, value: String?) {
         if (value != null) prefs.edit().putString(key, value).apply()
         else prefs.edit().remove(key).apply()
@@ -198,5 +208,7 @@ class AppPreferencesManager @Inject constructor(
         private const val KEY_CLOUD_SALT = "cloud_salt"
         private const val KEY_CLOUD_LAST_BACKUP = "cloud_last_backup_at"
         private const val KEY_CLOUD_BACKUP_PENDING = "cloud_backup_pending"
+        private const val KEY_APPROVER_SECRET = "approver_secret"
+        private const val KEY_APPROVER_PUSH_TOKEN = "approver_push_token"
     }
 }

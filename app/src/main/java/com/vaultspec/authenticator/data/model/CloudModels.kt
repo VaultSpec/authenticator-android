@@ -51,3 +51,28 @@ data class CloudPairingClaim(
     @SerializedName("accessToken") val accessToken: String,
     @SerializedName("refreshToken") val refreshToken: String,
 )
+
+/** This phone, added as an approver. [secret] identifies it in later calls and is never shown again. */
+data class CloudApprover(
+    @SerializedName("id") val id: String,
+    @SerializedName("secret") val secret: String,
+)
+
+/** A sign-in to approve: the person signing in sees one of [choices]. */
+data class CloudSignInRequest(
+    @SerializedName("id") val id: String,
+    @SerializedName("choices") val choices: List<Int>,
+    @SerializedName("app") val app: String,
+    @SerializedName("createdAt") val createdAt: String,
+    @SerializedName("expiresAt") val expiresAt: String,
+)
+
+data class CloudPendingApproval(
+    @SerializedName("request") val request: CloudSignInRequest?,
+)
+
+/** [status] is "approved" or "denied"; [reason] is "wrong_number" when the wrong number was picked. */
+data class CloudApprovalDecision(
+    @SerializedName("status") val status: String,
+    @SerializedName("reason") val reason: String?,
+)

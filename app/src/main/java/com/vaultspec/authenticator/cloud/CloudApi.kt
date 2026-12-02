@@ -4,7 +4,11 @@ import com.google.gson.Gson
 import com.vaultspec.authenticator.BuildConfig
 import com.vaultspec.authenticator.data.model.CloudBackup
 import com.vaultspec.authenticator.data.model.CloudBackupList
+import com.vaultspec.authenticator.data.model.CloudApprovalDecision
+import com.vaultspec.authenticator.data.model.CloudApprover
 import com.vaultspec.authenticator.data.model.CloudBackupMeta
+import com.vaultspec.authenticator.data.model.CloudPendingApproval
+import com.vaultspec.authenticator.data.model.CloudSignInRequest
 import com.vaultspec.authenticator.data.model.CloudError
 import com.vaultspec.authenticator.data.model.CloudPairing
 import com.vaultspec.authenticator.data.model.CloudPairingClaim
@@ -42,6 +46,11 @@ class CloudApi @Inject constructor(
         .build()
     private val refreshLock = Any()
 
+    private companion object {
+        /** Tells Cloud which app is signing in. */
+        const val APP = "authenticator"
+    }
+
     val isSignedIn: Boolean get() = prefs.cloudRefreshToken != null
     val email: String? get() = prefs.cloudEmail
 
@@ -57,14 +66,21 @@ class CloudApi @Inject constructor(
         call("POST", "/v1/auth/forgot", mapOf("email" to email))
     }
 
-    /** Sign-in step 1: checks the account password and emails a verification code. */
+    /**
+     * Sign-in step 1: checks the account password and emails a verification code. Authenticator
+     * always signs in with an emailed code, even when the account has two-step sign-in on: the
+     * authenticator codes may live in this very app, so asking for one could lock the user out.
+     */
     fun requestLoginCode(email: String, password: String) {
-        call("POST", "/v1/auth/login", mapOf("email" to email, "password" to password))
+        call("POST", "/v1/auth/login", mapOf("email" to email, "password" to password, "app" to APP))
     }
 
-    /** Sign-in step 2: exchanges the password and the emailed code for a session. */
+    /**
+     * Sign-in step 2: exchanges the password and the emailed code for a session. The session only
+     * works for Authenticator's own features (backups, Scan & Connect, approving sign-ins).
+     */
     fun verifyLoginCode(email: String, password: String, code: String) {
-        val body = mapOf("email" to email, "password" to password, "code" to code)
+        val body = mapOf("email" to email, "password" to password, "code" to code, "app" to APP)
         val session = gson.fromJson(call("POST", "/v1/auth/login/verify", body), CloudSession::class.java)
         prefs.cloudEmail = session.email ?: email
         prefs.cloudAccessToken = session.accessToken
@@ -127,6 +143,49 @@ class CloudApi @Inject constructor(
         prefs.cloudAccessToken = claim.accessToken
         prefs.cloudRefreshToken = claim.refreshToken
         return claim.payload
+    }
+
+    // ── Approving sign-ins ──
+
+    /**
+     * Adds this phone as an approver for sign-ins to VaultSpec Pass. [code] is an authenticator or
+     * recovery code, needed when the account has two-step sign-in on (error "code_required").
+     */
+    fun enrollApprover(platform: String, pushToken: String?, code: String?): CloudApprover {
+        val body = buildMap {
+            put("platform", platform)
+            if (pushToken != null) put("pushToken", pushToken)
+            if (!code.isNullOrBlank()) put("code", code.trim())
+        }
+        return gson.fromJson(call("POST", "/v1/approvers", body, auth = true), CloudApprover::class.java)
+    }
+
+    fun updateApprover(secret: String, platform: String, pushToken: String?) {
+        val body = buildMap {
+            put("secret", secret)
+            put("platform", platform)
+            if (pushToken != null) put("pushToken", pushToken)
+        }
+        call("PUT", "/v1/approvers/self", body, auth = true)
+    }
+
+    fun removeApprover(secret: String) {
+        call("POST", "/v1/approvers/self/remove", mapOf("secret" to secret), auth = true)
+    }
+
+    /** The sign-in waiting for this phone's answer, if any. */
+    fun pendingApproval(secret: String): CloudSignInRequest? =
+        gson.fromJson(call("POST", "/v1/approvals/pending", mapOf("secret" to secret), auth = true), CloudPendingApproval::class.java)
+            .request
+
+    /** "approved", or "denied" (a wrong [number] also denies the request). */
+    fun decideApproval(secret: String, id: String, number: Int?): CloudApprovalDecision {
+        val body = buildMap<String, Any> {
+            put("secret", secret)
+            put("decision", if (number != null) "approve" else "deny")
+            if (number != null) put("number", number)
+        }
+        return gson.fromJson(call("POST", "/v1/approvals/$id", body, auth = true), CloudApprovalDecision::class.java)
     }
 
     // ── Transport ──

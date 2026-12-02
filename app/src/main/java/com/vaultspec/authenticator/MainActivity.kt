@@ -6,6 +6,12 @@ import android.os.SystemClock
 import android.view.View
 import android.view.WindowManager
 import androidx.activity.compose.setContent
+import androidx.compose.foundation.layout.Box
+import androidx.lifecycle.lifecycleScope
+import com.vaultspec.authenticator.approval.ApprovalManager
+import com.vaultspec.authenticator.approval.SignInRequestService
+import com.vaultspec.authenticator.ui.screen.approval.ApprovalOverlay
+import kotlinx.coroutines.launch
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.collectAsState
@@ -29,6 +35,9 @@ class MainActivity : FragmentActivity() {
     @Inject
     lateinit var prefs: AppPreferencesManager
 
+    @Inject
+    lateinit var approvals: ApprovalManager
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
@@ -46,6 +55,7 @@ class MainActivity : FragmentActivity() {
 
         prefs.initThemeFlows()
         updateScreenshotPolicy()
+        if (approvals.enabled.value) SignInRequestService.createChannel(this)
 
         setContent {
             val themeMode by prefs.themeModeFlow.collectAsState()
@@ -73,7 +83,11 @@ class MainActivity : FragmentActivity() {
             }
 
             VaultSpecTheme(darkTheme = isDarkMode, pitchBlack = isPitchBlack) {
-                NavGraph(vaultRepository = vaultRepository, prefs = prefs)
+                Box {
+                    NavGraph(vaultRepository = vaultRepository, prefs = prefs)
+                    // A sign-in to approve covers everything, the lock screen included
+                    ApprovalOverlay(approvals = approvals, activity = this@MainActivity)
+                }
             }
         }
     }
@@ -81,6 +95,8 @@ class MainActivity : FragmentActivity() {
     override fun onResume() {
         super.onResume()
         updateScreenshotPolicy()
+        // Look for a sign-in waiting on this phone whenever the app comes to the front
+        if (approvals.enabled.value) lifecycleScope.launch { approvals.refresh() }
     }
 
     override fun onPause() {

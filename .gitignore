@@ -40,3 +40,7 @@ Thumbs.db
 
 # Signed bundles and R8 mapping files from Android Studio
 /app/release/
+
+# Firebase config for push notifications (sign-in approvals). Kept out of the public repo;
+# put it at app/google-services.json locally and in CI.
+app/google-services.json
