@@ -14,7 +14,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import javax.inject.Inject
 
-enum class AccountMode { SignIn, SignUp, EnterCode }
+enum class AccountMode { SignIn, SignUp, EnterCode, ResetPassword }
 
 data class AccountUiState(
     val mode: AccountMode = AccountMode.SignIn,
@@ -80,6 +80,27 @@ class AccountViewModel @Inject constructor(
                     _state.value = _state.value.copy(mode = AccountMode.EnterCode, code = "")
                 }
             }
+            AccountMode.ResetPassword -> {
+                if (s.code.length != CODE_LENGTH) {
+                    _state.value = s.copy(error = "Enter the $CODE_LENGTH-digit code from the email")
+                    return
+                }
+                if (s.password.length < MIN_PASSWORD_LENGTH) {
+                    _state.value = s.copy(error = "Account password must be at least $MIN_PASSWORD_LENGTH characters")
+                    return
+                }
+                if (s.password != s.confirmPassword) {
+                    _state.value = s.copy(error = "Passwords do not match")
+                    return
+                }
+                run {
+                    api.resetPassword(email, s.code, s.password)
+                    _state.value = _state.value.copy(
+                        mode = AccountMode.SignIn, password = "", confirmPassword = "", code = "",
+                        message = "Password changed. Sign in with your new password.",
+                    )
+                }
+            }
             AccountMode.EnterCode -> {
                 if (s.code.length != CODE_LENGTH) {
                     _state.value = s.copy(error = "Enter the $CODE_LENGTH-digit code from the email")
@@ -94,7 +115,9 @@ class AccountViewModel @Inject constructor(
     }
 
     fun onResendCode() = run {
-        api.requestLoginCode(_state.value.email.trim(), _state.value.password)
+        val s = _state.value
+        if (s.mode == AccountMode.ResetPassword) api.forgotPassword(s.email.trim())
+        else api.requestLoginCode(s.email.trim(), s.password)
         _state.value = _state.value.copy(code = "", message = "New code sent")
     }
 
@@ -106,7 +129,7 @@ class AccountViewModel @Inject constructor(
         }
         run {
             api.forgotPassword(email)
-            _state.value = _state.value.copy(message = "If that address has an account, a reset link is on its way")
+            _state.value = _state.value.copy(mode = AccountMode.ResetPassword, password = "", confirmPassword = "", code = "")
         }
     }
 

@@ -62,10 +62,10 @@ fun AccountScreen(
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = VaultSpecDimens.ScreenPadding)
         ) {
-            if (state.mode == AccountMode.EnterCode) {
-                EnterCodeContent(state, viewModel)
-            } else {
-                CredentialsContent(state, viewModel)
+            when (state.mode) {
+                AccountMode.EnterCode -> EnterCodeContent(state, viewModel)
+                AccountMode.ResetPassword -> ResetPasswordContent(state, viewModel)
+                else -> CredentialsContent(state, viewModel)
             }
             Spacer(modifier = Modifier.height(24.dp))
         }
@@ -224,6 +224,81 @@ private fun EnterCodeContent(state: AccountUiState, viewModel: AccountViewModel)
 
         PlainButton(
             text = "Use a Different Email",
+            onClick = { viewModel.onSwitchMode(AccountMode.SignIn) },
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+}
+
+/** Forgot the account password: the emailed code and a new password. Nothing changes without the code. */
+@Composable
+private fun ResetPasswordContent(state: AccountUiState, viewModel: AccountViewModel) {
+    LargeTitle(text = "New Password")
+
+    Spacer(modifier = Modifier.height(8.dp))
+
+    Text(
+        text = "If ${state.email.trim()} has a VaultSpec account, we sent it a 6-digit code. It expires in 10 minutes. " +
+            "Changing the password signs out every device.",
+        style = MaterialTheme.typography.bodyMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+
+    Spacer(modifier = Modifier.height(24.dp))
+
+    VaultTextField(
+        value = state.code,
+        onValueChange = viewModel::onCodeChange,
+        label = "Code from the Email",
+        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword, imeAction = ImeAction.Next),
+    )
+
+    Spacer(modifier = Modifier.height(10.dp))
+
+    VaultTextField(
+        value = state.password,
+        onValueChange = viewModel::onPasswordChange,
+        label = "New Account Password",
+        placeholder = "Minimum 8 characters",
+        isPassword = true,
+    )
+
+    Spacer(modifier = Modifier.height(10.dp))
+
+    VaultTextField(
+        value = state.confirmPassword,
+        onValueChange = viewModel::onConfirmPasswordChange,
+        label = "Confirm New Password",
+        isPassword = true,
+    )
+
+    Spacer(modifier = Modifier.height(12.dp))
+
+    Text(
+        text = "Your vault password stays the same: it isn't sent to VaultSpec, so it can't be reset.",
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = Modifier.padding(horizontal = 4.dp),
+    )
+
+    state.error?.let { error ->
+        Spacer(modifier = Modifier.height(12.dp))
+        ErrorText(error, modifier = Modifier.padding(horizontal = 4.dp))
+    }
+
+    Spacer(modifier = Modifier.height(24.dp))
+
+    PrimaryButton(text = "Change Password", onClick = viewModel::onSubmit, loading = state.isLoading)
+
+    Spacer(modifier = Modifier.height(10.dp))
+
+    TintedButton(text = "Resend Code", onClick = viewModel::onResendCode, enabled = !state.isLoading)
+
+    Spacer(modifier = Modifier.height(8.dp))
+
+    Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
+        PlainButton(
+            text = "Back to Sign In",
             onClick = { viewModel.onSwitchMode(AccountMode.SignIn) },
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )

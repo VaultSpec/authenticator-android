@@ -61,9 +61,14 @@ class CloudApi @Inject constructor(
         call("POST", "/v1/auth/register", mapOf("email" to email, "password" to password))
     }
 
-
+    /** Emails a 6-digit code for a new account password, if the address has an account; finish with [resetPassword]. */
     fun forgotPassword(email: String) {
         call("POST", "/v1/auth/forgot", mapOf("email" to email))
+    }
+
+    /** Sets a new account password with the emailed code. Every device, this one included, is signed out. */
+    fun resetPassword(email: String, code: String, newPassword: String) {
+        call("POST", "/v1/auth/reset", mapOf("email" to email, "code" to code, "password" to newPassword))
     }
 
     /**
