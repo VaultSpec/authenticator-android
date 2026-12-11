@@ -9,6 +9,8 @@ data class BackupPayload(
     @SerializedName("params") val params: BackupParams,
     @SerializedName("data") val data: String, // Base64(AES-256-GCM encrypted JSON of token list)
     @SerializedName("iv") val iv: String,     // Base64 IV
+    /** Made by a device with Auto-sync on; only those backups can delete accounts on other devices. */
+    @SerializedName("sync") val sync: Boolean? = null,
 )
 
 data class BackupParams(

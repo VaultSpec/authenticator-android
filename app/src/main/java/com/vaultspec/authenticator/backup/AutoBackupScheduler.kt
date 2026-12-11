@@ -41,12 +41,13 @@ class AutoBackupScheduler @Inject constructor(
     private val running = Mutex()
     private var watching = false
 
-    /** Syncs with the cloud now, quietly; failures are retried on the next sync. */
+    /** With Auto-sync on, syncs with the cloud now, quietly; failures are retried on the next sync. */
     fun syncCloud() {
+        if (!cloudBackupManager.isSyncEnabled) return
         scope.launch { runCatching { cloudBackupManager.sync() } }
     }
 
-    /** From the first call on, syncs a couple of seconds after accounts are added or deleted. */
+    /** From the first call on, with Auto-sync on, syncs a couple of seconds after accounts are added or deleted. */
     @OptIn(FlowPreview::class)
     @Synchronized
     fun watchForChanges() {
@@ -58,7 +59,7 @@ class AutoBackupScheduler @Inject constructor(
                 .distinctUntilChanged()
                 .drop(1)
                 .debounce(2_000)
-                .collect { runCatching { cloudBackupManager.sync() } }
+                .collect { if (cloudBackupManager.isSyncEnabled) runCatching { cloudBackupManager.sync() } }
         }
     }
 
@@ -89,10 +90,14 @@ class AutoBackupScheduler @Inject constructor(
         }
     }
 
-    /** Syncs every time the vault opens; says so in a notification only when a scheduled backup was due. */
+    /**
+     * Backs up when due (or a failed one is pending). With Auto-sync on, syncs every time the vault opens; the
+     * notification still only says so when a scheduled backup was due.
+     */
     private suspend fun runCloudIfDue() {
         if (!cloudBackupManager.isEnabled) return
         val due = isDue(prefs.cloudLastBackupAt, prefs.cloudBackupPeriodDays)
+        if (!due && !prefs.cloudBackupPending && !cloudBackupManager.isSyncEnabled) return
         try {
             cloudBackupManager.backupNow()
             if (due) notifier.cloudBackupDone()

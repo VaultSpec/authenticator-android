@@ -61,6 +61,9 @@ data class SettingsUiState(
     val cloudBackupPeriodDays: Int = 1,
     val cloudEmail: String? = null,
     val cloudBackupEnabled: Boolean = false,
+    val cloudSyncEnabled: Boolean = false,
+    /** Why the last automatic sync failed, if it did. */
+    val cloudSyncError: String? = null,
     val cloudLastBackupAt: Long = 0L,
     val cloudBusy: Boolean = false,
     val cloudDialog: CloudDialog? = null,
@@ -73,6 +76,8 @@ enum class CloudDialog {
     Enable,
     /** The account already has backups from another vault; confirm replacing them. */
     ConfirmReplace,
+    /** Asks for the vault password to turn Auto-sync on. */
+    EnableSync,
     /** Asks for the vault password to restore the latest cloud backup. */
     Restore,
     /** Asks for the account password to delete the account. */
@@ -382,9 +387,32 @@ class SettingsViewModel @Inject constructor(
         _state.value = _state.value.copy(
             cloudEmail = cloudApi.email.takeIf { cloudApi.isSignedIn },
             cloudBackupEnabled = cloudBackupManager.isEnabled,
+            cloudSyncEnabled = cloudBackupManager.isSyncEnabled,
+            cloudSyncError = cloudBackupManager.lastSyncError,
             cloudLastBackupAt = prefs.cloudLastBackupAt,
             localLastBackupAt = prefs.localLastBackupAt,
         )
+    }
+
+    fun onCloudSyncToggle(enabled: Boolean) {
+        if (enabled) {
+            onShowCloudDialog(CloudDialog.EnableSync)
+        } else {
+            cloudBackupManager.disableSync()
+            refreshCloudState()
+        }
+    }
+
+    /** Turns Auto-sync on with the entered vault password. */
+    fun onCloudEnableSync() {
+        val password = _state.value.cloudPassword
+        if (password.isEmpty()) {
+            _state.value = _state.value.copy(error = "Enter your vault password")
+            return
+        }
+        cloudCall(onSuccess = { "Auto-sync is on" }) {
+            cloudBackupManager.enableSync(password)
+        }
     }
 
     fun onCloudPasswordChange(value: String) {

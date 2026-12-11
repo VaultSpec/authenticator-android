@@ -30,9 +30,14 @@ import javax.inject.Singleton
 /** The account already holds backups made by another vault; uploading would replace them. */
 class ExistingCloudBackupException : Exception("This account already has a cloud backup made with a different vault password.")
 
-/** The newest backup was made with another vault password, so this device can't read it. */
+/** The newest backup was made with another key, so this device can't read it. */
 class OtherVaultPasswordException : Exception(
-    "The vault password was changed on another device. Turn Cloud Backup off and on again with the new password to keep syncing."
+    "Your other device's backup uses a different key. Turn Auto-sync off and on again and enter your vault password."
+)
+
+/** Turning on Auto-sync: this vault password doesn't open the backup from the user's other devices. */
+class DifferentVaultPasswordException : Exception(
+    "This vault password doesn't open the backup from your other device. Use the same vault password on every device you sync."
 )
 
 /**
@@ -43,9 +48,9 @@ class OtherVaultPasswordException : Exception(
  * automatic backups run after a biometric unlock. Changing the vault password derives a new key,
  * and the server drops every backup made with the old one (see [keyId]).
  *
- * Every device with backup on also syncs through the newest backup: before uploading, when the vault opens and
+ * With Auto-sync on, a device also syncs through the newest backup: before uploading, when the vault opens and
  * while the app is in front, it fetches that backup and merges it with its own accounts (see [merge]), so an
- * account added or deleted on one device reaches the others.
+ * account added or deleted on one device reaches the others. With it off, the device only backs up.
  */
 @Singleton
 class CloudBackupManager @Inject constructor(
@@ -64,6 +69,13 @@ class CloudBackupManager @Inject constructor(
 
     val isEnabled: Boolean
         get() = prefs.cloudBackupEnabled && prefs.cloudKey != null && api.isSignedIn
+
+    val isSyncEnabled: Boolean
+        get() = isEnabled && prefs.cloudSyncEnabled
+
+    /** Why the last automatic sync failed, if it did; shown in Settings. */
+    @Volatile var lastSyncError: String? = null
+        private set
 
     /**
      * Turns cloud backup on.
@@ -105,7 +117,51 @@ class CloudBackupManager @Inject constructor(
         prefs.cloudBackupPending = false
         prefs.cloudKey = null
         prefs.cloudSalt = null
+        prefs.cloudSyncEnabled = false
         forgetSyncState()
+    }
+
+    /**
+     * Turns Auto-sync on, turning backup on too if needed.
+     *
+     * Devices that turned backup on separately each made their own key, so another device's backup can't be read
+     * with this one's. The vault password fixes that: this device takes the key of the backup already in the
+     * account, which needs the same vault password on every device.
+     *
+     * @throws IllegalArgumentException if [vaultPassword] is wrong
+     * @throws DifferentVaultPasswordException if it doesn't open the backup from the other devices
+     */
+    suspend fun enableSync(vaultPassword: String) = withContext(Dispatchers.IO) {
+        try {
+            masterKeyManager.unlockWithPassword(context, vaultPassword)
+        } catch (e: Exception) {
+            throw IllegalArgumentException("Incorrect vault password")
+        }
+        check(api.isSignedIn) { "Sign in to VaultSpec Cloud first" }
+        val latest = api.latestBackup()
+        val ownSalt = prefs.cloudSalt
+        if (latest != null) {
+            if (ownSalt == null || prefs.cloudKey == null || latest.keyId != keyId(ownSalt)) {
+                val payload = restoreManager.parsePayload(latest.payload)
+                val key = VaultCrypto.deriveKeyFromPassword(vaultPassword, BackupManager.hexToBytes(payload.params.salt))
+                if (runCatching { restoreManager.decryptPayload(payload, key) }.isFailure) throw DifferentVaultPasswordException()
+                prefs.cloudSalt = payload.params.salt
+                prefs.cloudKey = Base64.encodeToString(key.encoded, Base64.NO_WRAP)
+            }
+        } else if (ownSalt == null || prefs.cloudKey == null) {
+            deriveKey(vaultPassword)
+        }
+        forgetSyncState()
+        prefs.cloudBackupEnabled = true
+        prefs.cloudSyncEnabled = true
+        lastSyncError = null
+        sync()
+    }
+
+    /** Back to backing up only. Changes made on other devices stop arriving here. */
+    fun disableSync() {
+        prefs.cloudSyncEnabled = false
+        lastSyncError = null
     }
 
     /** Syncs now (which uploads if anything changed) and reports failures to the caller. */
@@ -125,16 +181,20 @@ class CloudBackupManager @Inject constructor(
         val masterKey = vaultRepository.masterKey ?: return@withContext
         syncLock.withLock {
             try {
-                syncOnce(masterKey)
+                if (isSyncEnabled) syncOnce(masterKey) else upload()
                 prefs.cloudBackupPending = false
+                lastSyncError = null
             } catch (e: OtherVaultPasswordException) {
+                lastSyncError = e.message
                 throw e
             } catch (e: CloudException) {
                 // Signed out remotely (password reset, account deleted): stop trying
                 if (e.code == "unauthorized") disable() else prefs.cloudBackupPending = true
+                lastSyncError = e.message
                 throw e
             } catch (e: Exception) {
                 prefs.cloudBackupPending = true
+                lastSyncError = e.message
                 throw e
             }
         }
@@ -153,9 +213,10 @@ class CloudBackupManager @Inject constructor(
             var remotePrints: Set<String>? = null
             if (latest != null && latest.id != prefs.cloudSeenBackupId) {
                 if (latest.keyId != keyId(saltHex)) throw OtherVaultPasswordException()
-                val remote = restoreManager.decryptPayload(restoreManager.parsePayload(latest.payload), key)
+                val payload = restoreManager.parsePayload(latest.payload)
+                val remote = restoreManager.decryptPayload(payload, key)
                 val remoteIds = remote.map { identity(it.issuer, it.accountName, it.secret) }
-                val (kept, incoming) = merge(local.map { it.second }, remoteIds, base, print)
+                val (kept, incoming) = merge(local.map { it.second }, remoteIds, base, print, deletes = payload.sync == true)
                 val deleted = local.filter { it.second !in kept }
                 if (deleted.isNotEmpty() || incoming.isNotEmpty()) {
                     // The vault changed while the backup downloaded: leave it, the change starts another sync
@@ -276,6 +337,7 @@ class CloudBackupManager @Inject constructor(
             params = BackupParams(n = 32768, r = 8, p = 1, salt = saltHex),
             data = Base64.encodeToString(encrypted.ciphertext, Base64.NO_WRAP),
             iv = Base64.encodeToString(encrypted.iv, Base64.NO_WRAP),
+            sync = if (isSyncEnabled) true else null,
         )
     }
 
@@ -336,17 +398,19 @@ class CloudBackupManager @Inject constructor(
         /**
          * A three-way merge by identity. Accounts on only one side are kept when they are new since the last sync
          * ([base], as fingerprints) and dropped when they were there before, which means the other side deleted
-         * them. Returns the local identities to keep and the remote ones to add.
+         * them, unless [deletes] is false. Returns the local identities to keep and the remote ones to add.
          */
         fun merge(
             local: List<String>,
             remote: List<String>,
             base: Set<String>,
             print: (String) -> String,
+            deletes: Boolean = true,
         ): Pair<Set<String>, List<String>> {
             val localSet = local.toSet()
             val remoteSet = remote.toSet()
-            val kept = local.filter { it in remoteSet || print(it) !in base }.toSet()
+            // A backup from a device without Auto-sync only adds: it may not have the accounts added elsewhere yet
+            val kept = if (deletes) local.filter { it in remoteSet || print(it) !in base }.toSet() else localSet
             val incoming = remote.filter { it !in localSet && print(it) !in base }.distinct()
             return kept to incoming
         }

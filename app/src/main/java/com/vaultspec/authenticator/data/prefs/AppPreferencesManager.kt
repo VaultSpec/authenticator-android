@@ -161,6 +161,11 @@ class AppPreferencesManager @Inject constructor(
         get() = prefs.getBoolean(KEY_CLOUD_BACKUP_PENDING, false)
         set(value) = prefs.edit().putBoolean(KEY_CLOUD_BACKUP_PENDING, value).apply()
 
+    /** Merges accounts added or deleted on the user's other devices (needs cloud backup on). */
+    var cloudSyncEnabled: Boolean
+        get() = prefs.getBoolean(KEY_CLOUD_SYNC_ENABLED, false)
+        set(value) = prefs.edit().putBoolean(KEY_CLOUD_SYNC_ENABLED, value).apply()
+
     /** The newest cloud backup this device has merged or made; another id means another device changed the vault. */
     var cloudSeenBackupId: String?
         get() = prefs.getString(KEY_CLOUD_SEEN_BACKUP, null)
@@ -215,6 +220,7 @@ class AppPreferencesManager @Inject constructor(
         private const val KEY_CLOUD_KEY = "cloud_key"
         private const val KEY_CLOUD_SALT = "cloud_salt"
         private const val KEY_CLOUD_SEEN_BACKUP = "cloud_seen_backup_id"
+        private const val KEY_CLOUD_SYNC_ENABLED = "cloud_sync_enabled"
         private const val KEY_CLOUD_SYNC_BASE = "cloud_sync_base"
         private const val KEY_CLOUD_LAST_BACKUP = "cloud_last_backup_at"
         private const val KEY_CLOUD_BACKUP_PENDING = "cloud_backup_pending"

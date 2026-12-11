@@ -264,6 +264,17 @@ fun SettingsScreen(
                         enabled = !state.cloudBusy,
                     )
                     GroupDivider()
+                    SettingsToggleItem(
+                        icon = AppIcons.RefreshCw,
+                        iconColor = extra.indigo,
+                        title = "Auto-sync",
+                        subtitle = state.cloudSyncError
+                            ?: "Accounts added or deleted here appear on your other devices with Auto-sync on",
+                        checked = state.cloudSyncEnabled,
+                        onCheckedChange = viewModel::onCloudSyncToggle,
+                        enabled = !state.cloudBusy,
+                    )
+                    GroupDivider()
                     SettingsItem(
                         icon = AppIcons.CalendarClock,
                         iconColor = extra.orange,
@@ -530,6 +541,25 @@ fun SettingsScreen(
             confirmText = "Turn On",
             loading = state.cloudBusy,
             onConfirm = { viewModel.onCloudEnable() },
+            onDismiss = viewModel::onDismissCloudDialog,
+        ) {
+            VaultTextField(
+                value = state.cloudPassword,
+                onValueChange = viewModel::onCloudPasswordChange,
+                label = "Vault Password",
+                isPassword = true,
+                onSurface = true,
+            )
+            state.error?.let { ErrorText(it) }
+        }
+
+        CloudDialog.EnableSync -> VaultDialog(
+            title = "Turn On Auto-sync",
+            message = "Enter your vault password. Accounts you add or delete here will appear on your " +
+                "other devices with Auto-sync on, and theirs here. Use the same vault password on each device.",
+            confirmText = "Turn On",
+            loading = state.cloudBusy,
+            onConfirm = viewModel::onCloudEnableSync,
             onDismiss = viewModel::onDismissCloudDialog,
         ) {
             VaultTextField(
