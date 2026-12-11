@@ -90,6 +90,18 @@ class RestoreManager @Inject constructor(
         val jsonBytes = VaultCrypto.decryptWithPassword(
             VaultCrypto.EncryptedPayload(ciphertext, iv), password, salt
         )
+        return parseEntries(jsonBytes)
+    }
+
+    /** Decrypts a backup with a key already derived from its vault password (the stored cloud key). */
+    fun decryptPayload(payload: BackupPayload, key: javax.crypto.SecretKey): List<OtpAccount> {
+        require(payload.version == 1) { "Unsupported backup version: ${payload.version}" }
+        val iv = Base64.decode(payload.iv, Base64.NO_WRAP)
+        val ciphertext = Base64.decode(payload.data, Base64.NO_WRAP)
+        return parseEntries(VaultCrypto.decrypt(VaultCrypto.EncryptedPayload(ciphertext, iv), key))
+    }
+
+    private fun parseEntries(jsonBytes: ByteArray): List<OtpAccount> {
 
         val type = object : TypeToken<List<BackupTokenEntry>>() {}.type
         val backupEntries: List<BackupTokenEntry> = gson.fromJson(

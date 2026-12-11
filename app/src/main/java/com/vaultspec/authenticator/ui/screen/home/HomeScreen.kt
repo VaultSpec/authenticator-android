@@ -20,6 +20,10 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.repeatOnLifecycle
+import kotlinx.coroutines.delay
 import com.vaultspec.authenticator.R
 import com.vaultspec.authenticator.data.db.entity.TokenEntry
 import com.vaultspec.authenticator.ui.component.AppIcons
@@ -47,6 +51,17 @@ fun HomeScreen(
     val extra = LocalVaultSpecColors.current
     var tokenToDelete by remember { mutableStateOf<TokenEntry?>(null) }
     var showVendorFilter by remember { mutableStateOf(false) }
+
+    // While the list is on screen, pick up accounts added or deleted on other devices
+    val lifecycleOwner = LocalLifecycleOwner.current
+    LaunchedEffect(lifecycleOwner) {
+        lifecycleOwner.repeatOnLifecycle(Lifecycle.State.RESUMED) {
+            while (true) {
+                viewModel.syncCloud()
+                delay(30_000)
+            }
+        }
+    }
 
     tokenToDelete?.let { token ->
         val name = if (token.accountName.isNotBlank()) "${token.issuer} (${token.accountName})" else token.issuer

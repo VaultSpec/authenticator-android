@@ -3,11 +3,17 @@ package com.vaultspec.authenticator.backup
 import android.content.Context
 import android.net.Uri
 import com.vaultspec.authenticator.data.prefs.AppPreferencesManager
+import com.vaultspec.authenticator.data.repository.TokenRepository
 import com.vaultspec.authenticator.data.repository.VaultRepository
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.debounce
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import java.util.concurrent.TimeUnit
@@ -29,9 +35,32 @@ class AutoBackupScheduler @Inject constructor(
     private val backupManager: BackupManager,
     private val cloudBackupManager: CloudBackupManager,
     private val notifier: BackupNotifier,
+    private val tokenRepository: TokenRepository,
 ) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val running = Mutex()
+    private var watching = false
+
+    /** Syncs with the cloud now, quietly; failures are retried on the next sync. */
+    fun syncCloud() {
+        scope.launch { runCatching { cloudBackupManager.sync() } }
+    }
+
+    /** From the first call on, syncs a couple of seconds after accounts are added or deleted. */
+    @OptIn(FlowPreview::class)
+    @Synchronized
+    fun watchForChanges() {
+        if (watching) return
+        watching = true
+        scope.launch {
+            tokenRepository.observeAll()
+                .map { entries -> entries.map { it.id }.toSet() }
+                .distinctUntilChanged()
+                .drop(1)
+                .debounce(2_000)
+                .collect { runCatching { cloudBackupManager.sync() } }
+        }
+    }
 
     /** Starts any backups that are due. Returns immediately; failures are retried on the next call. */
     fun runDueBackups() {
@@ -60,14 +89,15 @@ class AutoBackupScheduler @Inject constructor(
         }
     }
 
+    /** Syncs every time the vault opens; says so in a notification only when a scheduled backup was due. */
     private suspend fun runCloudIfDue() {
         if (!cloudBackupManager.isEnabled) return
-        if (!prefs.cloudBackupPending && !isDue(prefs.cloudLastBackupAt, prefs.cloudBackupPeriodDays)) return
+        val due = isDue(prefs.cloudLastBackupAt, prefs.cloudBackupPeriodDays)
         try {
             cloudBackupManager.backupNow()
-            notifier.cloudBackupDone()
+            if (due) notifier.cloudBackupDone()
         } catch (_: Exception) {
-            // backupNow() marked it pending; tried again the next time the vault is opened
+            // sync() marked it pending; tried again the next time the vault is opened
         }
     }
 

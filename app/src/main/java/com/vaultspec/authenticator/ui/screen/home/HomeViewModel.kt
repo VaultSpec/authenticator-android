@@ -69,9 +69,14 @@ class HomeViewModel @Inject constructor(
     ))
     val state: StateFlow<HomeUiState> = _state.asStateFlow()
 
+    /** Picks up accounts added or deleted on other devices. */
+    fun syncCloud() = autoBackupScheduler.syncCloud()
+
     init {
         // The vault is unlocked here: run any scheduled backups that are due
         autoBackupScheduler.runDueBackups()
+        // Sync accounts added or deleted here with the user's other devices
+        autoBackupScheduler.watchForChanges()
         // Tick every second to refresh TOTP codes
         viewModelScope.launch {
             while (true) {

@@ -161,6 +161,16 @@ class AppPreferencesManager @Inject constructor(
         get() = prefs.getBoolean(KEY_CLOUD_BACKUP_PENDING, false)
         set(value) = prefs.edit().putBoolean(KEY_CLOUD_BACKUP_PENDING, value).apply()
 
+    /** The newest cloud backup this device has merged or made; another id means another device changed the vault. */
+    var cloudSeenBackupId: String?
+        get() = prefs.getString(KEY_CLOUD_SEEN_BACKUP, null)
+        set(value) = putOrRemove(KEY_CLOUD_SEEN_BACKUP, value)
+
+    /** Keyed hashes of the accounts after the last sync (never the accounts), to tell deletions from additions. */
+    var cloudSyncBase: Set<String>
+        get() = prefs.getStringSet(KEY_CLOUD_SYNC_BASE, null)?.toSet() ?: emptySet()
+        set(value) = prefs.edit().putStringSet(KEY_CLOUD_SYNC_BASE, value).apply()
+
     /**
      * JSON map of token id → approver secret (and the push token Cloud has), for codes that approve
      * sign-ins to VaultSpec Pass. Kept only on this device: never backed up, exported or synced.
@@ -204,6 +214,8 @@ class AppPreferencesManager @Inject constructor(
         private const val KEY_CLOUD_BACKUP_ENABLED = "cloud_backup_enabled"
         private const val KEY_CLOUD_KEY = "cloud_key"
         private const val KEY_CLOUD_SALT = "cloud_salt"
+        private const val KEY_CLOUD_SEEN_BACKUP = "cloud_seen_backup_id"
+        private const val KEY_CLOUD_SYNC_BASE = "cloud_sync_base"
         private const val KEY_CLOUD_LAST_BACKUP = "cloud_last_backup_at"
         private const val KEY_CLOUD_BACKUP_PENDING = "cloud_backup_pending"
         private const val KEY_APPROVERS = "approvers"

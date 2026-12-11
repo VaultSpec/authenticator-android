@@ -11,6 +11,7 @@ import com.vaultspec.authenticator.data.model.BackupParams
 import com.vaultspec.authenticator.data.model.BackupPayload
 import com.vaultspec.authenticator.data.model.OtpAccount
 import com.vaultspec.authenticator.data.prefs.AppPreferencesManager
+import com.vaultspec.authenticator.data.repository.TokenRepository
 import com.vaultspec.authenticator.data.repository.VaultRepository
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
@@ -20,11 +21,19 @@ import kotlinx.coroutines.withContext
 import java.security.MessageDigest
 import java.time.Instant
 import java.time.format.DateTimeFormatter
+import javax.crypto.Mac
+import javax.crypto.SecretKey
+import javax.crypto.spec.SecretKeySpec
 import javax.inject.Inject
 import javax.inject.Singleton
 
 /** The account already holds backups made by another vault; uploading would replace them. */
-class ExistingCloudBackupException : Exception("This account already has a cloud backup.")
+class ExistingCloudBackupException : Exception("This account already has a cloud backup made with a different vault password.")
+
+/** The newest backup was made with another vault password, so this device can't read it. */
+class OtherVaultPasswordException : Exception(
+    "The vault password was changed on another device. Turn Cloud Backup off and on again with the new password to keep syncing."
+)
 
 /**
  * Encrypted backups in the user's VaultSpec account.
@@ -33,6 +42,10 @@ class ExistingCloudBackupException : Exception("This account already has a cloud
  * stored, so the derived key and its salt are kept in the encrypted preferences; that lets
  * automatic backups run after a biometric unlock. Changing the vault password derives a new key,
  * and the server drops every backup made with the old one (see [keyId]).
+ *
+ * Every device with backup on also syncs through the newest backup: before uploading, when the vault opens and
+ * while the app is in front, it fetches that backup and merges it with its own accounts (see [merge]), so an
+ * account added or deleted on one device reaches the others.
  */
 @Singleton
 class CloudBackupManager @Inject constructor(
@@ -42,20 +55,25 @@ class CloudBackupManager @Inject constructor(
     private val backupManager: BackupManager,
     private val restoreManager: RestoreManager,
     private val vaultRepository: VaultRepository,
+    private val tokenRepository: TokenRepository,
     private val masterKeyManager: MasterKeyManager,
 ) {
     private val gson = Gson()
     private val uploadLock = Mutex()
+    private val syncLock = Mutex()
 
     val isEnabled: Boolean
         get() = prefs.cloudBackupEnabled && prefs.cloudKey != null && api.isSignedIn
 
     /**
-     * Turns cloud backup on and uploads the first backup.
+     * Turns cloud backup on.
+     *
+     * If the account already has a backup made with the same vault password (another device of the same person),
+     * this device takes that backup's key and syncs with it.
      *
      * @throws IllegalArgumentException if [vaultPassword] is wrong
-     * @throws ExistingCloudBackupException if the account already has backups and
-     *   [replaceExisting] is false — they belong to another vault and would be deleted
+     * @throws ExistingCloudBackupException if the account has a backup made with a different vault password and
+     *   [replaceExisting] is false: uploading would delete it
      */
     suspend fun enable(vaultPassword: String, replaceExisting: Boolean = false) = withContext(Dispatchers.IO) {
         try {
@@ -63,9 +81,20 @@ class CloudBackupManager @Inject constructor(
         } catch (e: Exception) {
             throw IllegalArgumentException("Incorrect vault password")
         }
-        if (!replaceExisting && api.listBackups().isNotEmpty()) throw ExistingCloudBackupException()
-
+        val latest = if (replaceExisting) null else api.latestBackup()
+        if (latest != null) {
+            val payload = restoreManager.parsePayload(latest.payload)
+            val key = VaultCrypto.deriveKeyFromPassword(vaultPassword, BackupManager.hexToBytes(payload.params.salt))
+            if (runCatching { restoreManager.decryptPayload(payload, key) }.isFailure) throw ExistingCloudBackupException()
+            prefs.cloudSalt = payload.params.salt
+            prefs.cloudKey = Base64.encodeToString(key.encoded, Base64.NO_WRAP)
+            forgetSyncState()
+            prefs.cloudBackupEnabled = true
+            sync()
+            return@withContext
+        }
         deriveKey(vaultPassword)
+        forgetSyncState()
         prefs.cloudBackupEnabled = true
         upload()
     }
@@ -76,17 +105,84 @@ class CloudBackupManager @Inject constructor(
         prefs.cloudBackupPending = false
         prefs.cloudKey = null
         prefs.cloudSalt = null
+        forgetSyncState()
     }
 
-    /** Uploads now and reports failures to the caller. */
+    /** Syncs now (which uploads if anything changed) and reports failures to the caller. */
     suspend fun backupNow() = withContext(Dispatchers.IO) {
         check(isEnabled) { "Cloud backup is off" }
-        try {
-            upload()
-        } catch (e: Exception) {
-            prefs.cloudBackupPending = true
-            throw e
+        sync()
+    }
+
+    // ── Syncing ──
+
+    /**
+     * Fetches the newest backup, merges it into the vault and uploads the result if it differs from that backup.
+     * Does nothing while cloud backup is off or the vault is locked. One sync runs at a time.
+     */
+    suspend fun sync() = withContext(Dispatchers.IO) {
+        if (!isEnabled) return@withContext
+        val masterKey = vaultRepository.masterKey ?: return@withContext
+        syncLock.withLock {
+            try {
+                syncOnce(masterKey)
+                prefs.cloudBackupPending = false
+            } catch (e: OtherVaultPasswordException) {
+                throw e
+            } catch (e: CloudException) {
+                // Signed out remotely (password reset, account deleted): stop trying
+                if (e.code == "unauthorized") disable() else prefs.cloudBackupPending = true
+                throw e
+            } catch (e: Exception) {
+                prefs.cloudBackupPending = true
+                throw e
+            }
         }
+    }
+
+    private suspend fun syncOnce(masterKey: SecretKey) {
+        val saltHex = prefs.cloudSalt ?: throw IllegalStateException("Cloud backup is off")
+        val keyBytes = Base64.decode(prefs.cloudKey ?: throw IllegalStateException("Cloud backup is off"), Base64.NO_WRAP)
+        val key = VaultCrypto.keyFromBytes(keyBytes.copyOf())
+        val print = { identity: String -> fingerprint(identity, keyBytes) }
+        try {
+            val local = localAccounts(masterKey)
+            val base = prefs.cloudSyncBase
+
+            val latest = api.latestBackup()
+            var remotePrints: Set<String>? = null
+            if (latest != null && latest.id != prefs.cloudSeenBackupId) {
+                if (latest.keyId != keyId(saltHex)) throw OtherVaultPasswordException()
+                val remote = restoreManager.decryptPayload(restoreManager.parsePayload(latest.payload), key)
+                val remoteIds = remote.map { identity(it.issuer, it.accountName, it.secret) }
+                val (kept, incoming) = merge(local.map { it.second }, remoteIds, base, print)
+                val deleted = local.filter { it.second !in kept }
+                if (deleted.isNotEmpty() || incoming.isNotEmpty()) {
+                    // The vault changed while the backup downloaded: leave it, the change starts another sync
+                    if (localAccounts(masterKey).map { it.second } != local.map { it.second }) return
+                    deleted.forEach { tokenRepository.deleteToken(it.first) }
+                    incoming.forEach { id -> tokenRepository.addAccount(remote[remoteIds.indexOf(id)]) }
+                }
+                remotePrints = remoteIds.map(print).toSet()
+            }
+            if (latest != null) prefs.cloudSeenBackupId = latest.id
+
+            val mergedPrints = localAccounts(masterKey).map { print(it.second) }.toSet()
+            val upToDate = latest != null && (remotePrints?.let { it == mergedPrints } ?: (mergedPrints == base))
+            if (!upToDate) upload() else prefs.cloudSyncBase = mergedPrints
+        } finally {
+            VaultCrypto.zeroize(keyBytes)
+        }
+    }
+
+    /** The vault's accounts with their identities, in list order. */
+    private suspend fun localAccounts(masterKey: SecretKey) = tokenRepository.getAll().map { entry ->
+        entry to identity(entry.issuer, entry.accountName, tokenRepository.decryptSecret(entry, masterKey))
+    }
+
+    private fun forgetSyncState() {
+        prefs.cloudSeenBackupId = null
+        prefs.cloudSyncBase = emptySet()
     }
 
     /**
@@ -132,6 +228,7 @@ class CloudBackupManager @Inject constructor(
      */
     suspend fun adopt(vaultPassword: String) = withContext(Dispatchers.Default) {
         deriveKey(vaultPassword)
+        forgetSyncState()
         prefs.cloudBackupEnabled = true
     }
 
@@ -145,10 +242,14 @@ class CloudBackupManager @Inject constructor(
     private suspend fun upload() = uploadLock.withLock {
         val saltHex = prefs.cloudSalt ?: throw IllegalStateException("Cloud backup is off")
         val keyBytes = Base64.decode(prefs.cloudKey ?: throw IllegalStateException("Cloud backup is off"), Base64.NO_WRAP)
+        val masterKey = vaultRepository.masterKey ?: throw IllegalStateException("Vault is locked")
+        val prints = localAccounts(masterKey).map { fingerprint(it.second, keyBytes) }.toSet()
         val payload = encryptVault(saltHex, keyBytes)
 
         try {
-            api.uploadBackup(keyId(saltHex), gson.toJson(payload))
+            val made = api.uploadBackup(keyId(saltHex), gson.toJson(payload))
+            prefs.cloudSeenBackupId = made.id
+            prefs.cloudSyncBase = prints
         } catch (e: CloudException) {
             // Signed out remotely (password reset, account deleted): stop trying
             if (e.code == "unauthorized") disable()
@@ -220,6 +321,36 @@ class CloudBackupManager @Inject constructor(
     }
 
     companion object {
+        /** Two entries for the same login: issuer and name ignoring case, and the secret without spaces or padding. */
+        fun identity(issuer: String, accountName: String, secret: String): String =
+            "${issuer.lowercase()}|${accountName.lowercase()}|" +
+                secret.uppercase().filterNot { it.isWhitespace() || it == '=' || it == '-' }
+
+        /** An identity hashed with the cloud key, so the stored sync state reveals nothing about the account. */
+        fun fingerprint(identity: String, keyBytes: ByteArray): String {
+            val mac = Mac.getInstance("HmacSHA256")
+            mac.init(SecretKeySpec(keyBytes, "HmacSHA256"))
+            return BackupManager.bytesToHex(mac.doFinal(identity.toByteArray(Charsets.UTF_8)))
+        }
+
+        /**
+         * A three-way merge by identity. Accounts on only one side are kept when they are new since the last sync
+         * ([base], as fingerprints) and dropped when they were there before, which means the other side deleted
+         * them. Returns the local identities to keep and the remote ones to add.
+         */
+        fun merge(
+            local: List<String>,
+            remote: List<String>,
+            base: Set<String>,
+            print: (String) -> String,
+        ): Pair<Set<String>, List<String>> {
+            val localSet = local.toSet()
+            val remoteSet = remote.toSet()
+            val kept = local.filter { it in remoteSet || print(it) !in base }.toSet()
+            val incoming = remote.filter { it !in localSet && print(it) !in base }.distinct()
+            return kept to incoming
+        }
+
         /**
          * Identifies which vault-password generation encrypted a backup, without revealing
          * anything about the key: the first 8 bytes of SHA-256(salt), hex-encoded.
