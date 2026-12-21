@@ -10,6 +10,7 @@ import com.vaultspec.authenticator.backup.ExistingCloudBackupException
 import com.vaultspec.authenticator.cloud.CloudApi
 import com.vaultspec.authenticator.backup.RestoreManager
 import com.vaultspec.authenticator.data.prefs.AppPreferencesManager
+import com.vaultspec.authenticator.data.repository.TokenRepository
 import com.vaultspec.authenticator.data.repository.VaultRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CancellationException
@@ -26,6 +27,7 @@ data class SettingsUiState(
     val isLoading: Boolean = false,
     val message: String? = null,
     val error: String? = null,
+    val accountCount: Int = 0,
     // Biometric enrollment
     val showBiometricPrompt: Boolean = false,
     val biometricEnrollCipher: javax.crypto.Cipher? = null,
@@ -87,6 +89,7 @@ enum class CloudDialog {
 @HiltViewModel
 class SettingsViewModel @Inject constructor(
     private val vaultRepository: VaultRepository,
+    private val tokenRepository: TokenRepository,
     private val backupManager: BackupManager,
     private val restoreManager: RestoreManager,
     private val prefs: AppPreferencesManager,
@@ -115,9 +118,22 @@ class SettingsViewModel @Inject constructor(
         cloudBackupPeriodDays = prefs.cloudBackupPeriodDays,
         cloudEmail = cloudApi.email.takeIf { cloudApi.isSignedIn },
         cloudBackupEnabled = cloudBackupManager.isEnabled,
+        cloudSyncEnabled = cloudBackupManager.isSyncEnabled,
+        cloudSyncError = cloudBackupManager.lastSyncError,
         cloudLastBackupAt = prefs.cloudLastBackupAt,
     ))
     val state: StateFlow<SettingsUiState> = _state.asStateFlow()
+
+    init {
+        viewModelScope.launch {
+            val count = withContext(Dispatchers.IO) { tokenRepository.getAll().size }
+            _state.value = _state.value.copy(accountCount = count)
+        }
+    }
+
+    fun lockNow() {
+        vaultRepository.lock()
+    }
 
     // --- Biometric ---
     fun onBiometricToggle(enabled: Boolean) {

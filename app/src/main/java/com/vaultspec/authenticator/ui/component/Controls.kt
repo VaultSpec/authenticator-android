@@ -166,16 +166,25 @@ fun CircleIconButton(
     contentDescription: String?,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
-    tint: Color = MaterialTheme.colorScheme.primary,
-    containerColor: Color = MaterialTheme.colorScheme.surface,
+    tint: Color = MaterialTheme.colorScheme.onSurface,
+    containerColor: Color = LocalVaultSpecColors.current.glass,
     size: Dp = 40.dp,
+    bordered: Boolean = true,
 ) {
+    val extra = LocalVaultSpecColors.current
     Box(
         contentAlignment = Alignment.Center,
         modifier = modifier
             .size(size)
             .clip(CircleShape)
             .background(containerColor)
+            .then(
+                if (bordered && containerColor.alpha < 1f) {
+                    Modifier.border(1.dp, extra.glassBorder, CircleShape)
+                } else {
+                    Modifier
+                },
+            )
             .clickable(role = Role.Button, onClick = onClick),
     ) {
         Icon(
@@ -201,7 +210,7 @@ fun VaultTextField(
     keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
 ) {
     val extra = LocalVaultSpecColors.current
-    val container = if (onSurface) extra.fillOnSurface else MaterialTheme.colorScheme.surface
+    val container = if (onSurface) extra.fillOnSurface else extra.glass
     var visible by remember { mutableStateOf(false) }
     val interactionSource = remember { MutableInteractionSource() }
     val focused by interactionSource.collectIsFocusedAsState()
@@ -349,8 +358,9 @@ fun PillChip(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val extra = LocalVaultSpecColors.current
     val container by animateColorAsState(
-        targetValue = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surface,
+        targetValue = if (selected) MaterialTheme.colorScheme.primary else extra.glass,
         label = "chip_container",
     )
     val content by animateColorAsState(
@@ -363,6 +373,9 @@ fun PillChip(
             .height(36.dp)
             .clip(CircleShape)
             .background(container)
+            .then(
+                if (!selected) Modifier.border(1.dp, extra.glassBorder, CircleShape) else Modifier,
+            )
             .selectable(selected = selected, role = Role.Tab, onClick = onClick)
             .padding(horizontal = 16.dp),
     ) {
@@ -461,7 +474,6 @@ fun NavBar(
         verticalAlignment = Alignment.CenterVertically,
         modifier = modifier
             .fillMaxWidth()
-            .background(MaterialTheme.colorScheme.background)
             .statusBarsPadding()
             .padding(horizontal = VaultSpecDimens.ScreenPadding, vertical = 8.dp),
     ) {
@@ -501,19 +513,55 @@ fun SectionHeader(
     )
 }
 
+/** Glass surface used for cards, empty states, and floating panels. */
+@Composable
+fun GlassSurface(
+    modifier: Modifier = Modifier,
+    shape: RoundedCornerShape = VaultSpecDimens.GroupShape,
+    content: @Composable BoxScope.() -> Unit,
+) {
+    val extra = LocalVaultSpecColors.current
+    Box(
+        modifier = modifier
+            .clip(shape)
+            .background(MaterialTheme.colorScheme.surface)
+            .border(1.dp, extra.glassBorder, shape),
+        content = content,
+    )
+}
+
 /** Inset grouped container for list rows. */
 @Composable
 fun GroupCard(
     modifier: Modifier = Modifier,
     content: @Composable ColumnScope.() -> Unit,
 ) {
+    val extra = LocalVaultSpecColors.current
     Column(
         modifier = modifier
             .fillMaxWidth()
             .clip(VaultSpecDimens.GroupShape)
-            .background(MaterialTheme.colorScheme.surface),
+            .background(MaterialTheme.colorScheme.surface)
+            .border(1.dp, extra.glassBorder, VaultSpecDimens.GroupShape),
         content = content,
     )
+}
+
+/**
+ * Full-screen shell with [MeshBackdrop] behind [content]. Use on every primary surface
+ * so light/dark/pitch-black stay continuous.
+ */
+@Composable
+fun VaultScreen(
+    modifier: Modifier = Modifier,
+    content: @Composable BoxScope.() -> Unit,
+) {
+    val darkTheme = com.vaultspec.authenticator.ui.theme.LocalVaultSpecDarkTheme.current
+    val pitchBlack = com.vaultspec.authenticator.ui.theme.LocalVaultSpecPitchBlack.current
+    Box(modifier = modifier.fillMaxSize()) {
+        MeshBackdrop(darkTheme = darkTheme, pitchBlack = pitchBlack)
+        content()
+    }
 }
 
 /** Hairline between rows of a [GroupCard], inset to align with the row text. */
@@ -543,11 +591,17 @@ fun VaultDialog(
     content: (@Composable ColumnScope.() -> Unit)? = null,
 ) {
     val extra = LocalVaultSpecColors.current
+    val dialogSurface = if (com.vaultspec.authenticator.ui.theme.LocalVaultSpecDarkTheme.current) {
+        Color(0xFF1C2438)
+    } else {
+        Color(0xFFF7F9FF)
+    }
     Dialog(onDismissRequest = onDismiss) {
         Surface(
             shape = VaultSpecDimens.DialogShape,
-            color = MaterialTheme.colorScheme.surface,
+            color = dialogSurface,
             contentColor = MaterialTheme.colorScheme.onSurface,
+            tonalElevation = 6.dp,
             modifier = Modifier.fillMaxWidth(),
         ) {
             Column(

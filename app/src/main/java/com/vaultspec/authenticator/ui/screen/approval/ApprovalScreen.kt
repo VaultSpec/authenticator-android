@@ -6,7 +6,6 @@ import androidx.biometric.BiometricManager.Authenticators.BIOMETRIC_STRONG
 import androidx.biometric.BiometricManager.Authenticators.BIOMETRIC_WEAK
 import androidx.biometric.BiometricManager.Authenticators.DEVICE_CREDENTIAL
 import androidx.biometric.BiometricPrompt
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -33,6 +32,7 @@ import com.vaultspec.authenticator.ui.component.ErrorText
 import com.vaultspec.authenticator.ui.component.HeroIcon
 import com.vaultspec.authenticator.ui.component.PlainButton
 import com.vaultspec.authenticator.ui.component.PrimaryButton
+import com.vaultspec.authenticator.ui.component.VaultScreen
 import com.vaultspec.authenticator.ui.theme.LocalVaultSpecColors
 import com.vaultspec.authenticator.ui.theme.VaultSpecDimens
 import kotlinx.coroutines.delay
@@ -109,16 +109,13 @@ private fun ApprovalScreen(
 
     BackHandler { if (outcome != null || expired) onClose() else send(null) }
 
-    Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background)
-            .systemBarsPadding(),
-    ) {
+    // VaultScreen's backdrop is opaque; the theme's background colour is transparent, so the lock screen would show through
+    VaultScreen {
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
             modifier = Modifier
                 .fillMaxSize()
+                .systemBarsPadding()
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = VaultSpecDimens.ScreenPadding, vertical = 32.dp),
         ) {

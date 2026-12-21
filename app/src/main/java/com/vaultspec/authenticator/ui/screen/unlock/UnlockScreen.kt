@@ -5,8 +5,6 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.slideInVertically
-import androidx.compose.foundation.Image
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -15,18 +13,17 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.fragment.app.FragmentActivity
 import androidx.hilt.navigation.compose.hiltViewModel
-import com.vaultspec.authenticator.R
 import com.vaultspec.authenticator.ui.component.AppIcons
 import com.vaultspec.authenticator.ui.component.ErrorText
+import com.vaultspec.authenticator.ui.component.LogoMark
 import com.vaultspec.authenticator.ui.component.PrimaryButton
 import com.vaultspec.authenticator.ui.component.TintedButton
+import com.vaultspec.authenticator.ui.component.VaultScreen
 import com.vaultspec.authenticator.ui.component.VaultTextField
 import com.vaultspec.authenticator.ui.theme.VaultSpecDimens
 import java.util.concurrent.Executors
@@ -67,12 +64,12 @@ fun UnlockScreen(
     var visible by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) { visible = true }
 
+    VaultScreen {
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
         modifier = Modifier
             .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background)
             .systemBarsPadding()
             .imePadding()
             .verticalScroll(rememberScrollState())
@@ -83,12 +80,7 @@ fun UnlockScreen(
             enter = fadeIn(tween(500)) + slideInVertically(tween(500)) { -40 },
         ) {
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                Image(
-                    painter = painterResource(R.drawable.vaultspec_logo_mask),
-                    contentDescription = null,
-                    modifier = Modifier.size(96.dp),
-                    colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.onBackground),
-                )
+                LogoMark(size = 88.dp)
 
                 Spacer(modifier = Modifier.height(16.dp))
 
@@ -153,6 +145,7 @@ fun UnlockScreen(
                 }
             }
         }
+    }
     }
 }
 

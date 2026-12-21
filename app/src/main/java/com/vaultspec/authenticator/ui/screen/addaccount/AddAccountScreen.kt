@@ -20,7 +20,9 @@ import com.vaultspec.authenticator.ui.component.PrimaryButton
 import com.vaultspec.authenticator.ui.component.SectionHeader
 import com.vaultspec.authenticator.ui.component.SegmentedControl
 import com.vaultspec.authenticator.ui.component.TintedButton
+import androidx.compose.ui.graphics.Color
 import com.vaultspec.authenticator.ui.component.VaultDialog
+import com.vaultspec.authenticator.ui.component.VaultScreen
 import com.vaultspec.authenticator.ui.component.VaultTextField
 import com.vaultspec.authenticator.ui.theme.VaultSpecDimens
 import kotlinx.coroutines.delay
@@ -39,9 +41,10 @@ fun AddAccountScreen(
         if (state.isSaved) onNavigateBack()
     }
 
+    VaultScreen {
     Scaffold(
         topBar = { NavBar(onBack = onNavigateBack) },
-        containerColor = MaterialTheme.colorScheme.background,
+        containerColor = Color.Transparent,
     ) { padding ->
         Column(
             modifier = Modifier
@@ -141,6 +144,7 @@ fun AddAccountScreen(
 
             Spacer(modifier = Modifier.height(24.dp))
         }
+    }
     }
 
     // Add Category Dialog

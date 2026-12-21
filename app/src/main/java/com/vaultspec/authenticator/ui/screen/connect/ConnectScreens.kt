@@ -70,6 +70,7 @@ import com.vaultspec.authenticator.ui.component.AppIcons
 import com.vaultspec.authenticator.ui.component.CircleIconButton
 import com.vaultspec.authenticator.ui.component.ErrorText
 import com.vaultspec.authenticator.ui.component.PrimaryButton
+import com.vaultspec.authenticator.ui.component.VaultScreen
 import com.vaultspec.authenticator.ui.component.VaultTextField
 import com.vaultspec.authenticator.ui.theme.VaultSpecDimens
 import kotlinx.coroutines.delay
@@ -78,7 +79,7 @@ import java.util.concurrent.Executors
 
 @Composable
 private fun StageScaffold(onClose: () -> Unit, closeIcon: Boolean = true, content: @Composable () -> Unit) {
-    Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
+    VaultScreen {
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
             modifier = Modifier
@@ -97,6 +98,13 @@ private fun StageScaffold(onClose: () -> Unit, closeIcon: Boolean = true, conten
             icon = if (closeIcon) AppIcons.CircleX else AppIcons.Check,
             contentDescription = if (closeIcon) "Cancel" else "Done",
             onClick = onClose,
+            tint = if (closeIcon) MaterialTheme.colorScheme.onSurface else Color.White,
+            containerColor = if (closeIcon) {
+                com.vaultspec.authenticator.ui.theme.LocalVaultSpecColors.current.glass
+            } else {
+                MaterialTheme.colorScheme.primary
+            },
+            bordered = closeIcon,
             modifier = Modifier
                 .statusBarsPadding()
                 .padding(horizontal = VaultSpecDimens.ScreenPadding, vertical = 8.dp)

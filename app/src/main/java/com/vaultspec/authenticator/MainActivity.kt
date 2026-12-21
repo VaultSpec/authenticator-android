@@ -47,8 +47,10 @@ class MainActivity : FragmentActivity() {
         if (themeModeAtLaunch == "dark") {
             window.decorView.setBackgroundColor(
                 if (isPitchBlackAtLaunch) android.graphics.Color.BLACK
-                else android.graphics.Color.parseColor("#1C1C1E")
+                else android.graphics.Color.parseColor("#080C1C")
             )
+        } else if (themeModeAtLaunch == "light") {
+            window.decorView.setBackgroundColor(android.graphics.Color.parseColor("#DCE8FF"))
         }
 
         drawBehindSystemBars()
@@ -73,8 +75,8 @@ class MainActivity : FragmentActivity() {
                 window.decorView.setBackgroundColor(
                     when {
                         isDarkMode && isPitchBlack -> android.graphics.Color.BLACK
-                        isDarkMode -> android.graphics.Color.parseColor("#1C1C1E")
-                        else -> android.graphics.Color.parseColor("#F2F2F7")
+                        isDarkMode -> android.graphics.Color.parseColor("#080C1C")
+                        else -> android.graphics.Color.parseColor("#DCE8FF")
                     }
                 )
                 val insetsController = WindowCompat.getInsetsController(window, window.decorView)

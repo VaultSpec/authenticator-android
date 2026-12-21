@@ -4,9 +4,6 @@ import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
@@ -19,6 +16,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
+import com.vaultspec.authenticator.ui.component.VaultScreen
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
@@ -102,14 +100,9 @@ fun SplashScreen(
 
     val barColor = MaterialTheme.colorScheme.onBackground
 
-    Box(
-        contentAlignment = Alignment.Center,
-        modifier = Modifier
-            .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background),
-    ) {
+    VaultScreen {
         Canvas(
-            modifier = Modifier.size(140.dp),
+            modifier = Modifier.size(140.dp).align(Alignment.Center),
         ) {
             val scale = size.width / 108f
             val pulse = pulseAnim.value

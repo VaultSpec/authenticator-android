@@ -4,6 +4,7 @@ import androidx.compose.animation.animateColorAsState
 import androidx.compose.runtime.getValue
 import com.vaultspec.authenticator.ui.component.PlainButton
 import com.vaultspec.authenticator.ui.component.PrimaryButton
+import com.vaultspec.authenticator.ui.component.VaultScreen
 import com.vaultspec.authenticator.ui.theme.VaultSpecDimens
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
@@ -114,11 +115,7 @@ fun OnboardingScreen(
     val extra = LocalVaultSpecColors.current
     val isLastPage = pagerState.currentPage == PAGES.size - 1
 
-    Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background),
-    ) {
+    VaultScreen {
         Column(
             modifier = Modifier
                 .fillMaxSize()

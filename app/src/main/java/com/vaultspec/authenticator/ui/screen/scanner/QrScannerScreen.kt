@@ -16,6 +16,7 @@ import com.vaultspec.authenticator.ui.component.CircleIconButton
 import com.vaultspec.authenticator.ui.component.GrayButton
 import com.vaultspec.authenticator.ui.component.HeroIcon
 import com.vaultspec.authenticator.ui.component.PrimaryButton
+import com.vaultspec.authenticator.ui.component.VaultScreen
 import com.vaultspec.authenticator.ui.theme.VaultSpecDimens
 import android.Manifest
 import android.content.Intent
@@ -212,46 +213,47 @@ private fun CameraPreview(
 @Composable
 private fun PermissionRequest(onNavigateBack: () -> Unit, permanentlyDenied: Boolean) {
     val context = LocalContext.current
-    Column(
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center,
-        modifier = Modifier
-            .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background)
-            .systemBarsPadding()
-            .padding(horizontal = 32.dp, vertical = 24.dp)
-    ) {
-        HeroIcon(icon = AppIcons.Camera)
-        Spacer(modifier = Modifier.height(20.dp))
-        Text(
-            text = "Camera Access Needed",
-            style = MaterialTheme.typography.headlineMedium,
-            color = MaterialTheme.colorScheme.onBackground,
-            textAlign = TextAlign.Center,
-        )
-        Spacer(modifier = Modifier.height(6.dp))
-        Text(
-            text = if (permanentlyDenied)
-                "Camera permission was denied. Please grant it in app settings to scan QR codes."
-            else
-                "Grant camera permission to scan QR codes",
-            style = MaterialTheme.typography.bodyMedium,
-            textAlign = TextAlign.Center,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        Spacer(modifier = Modifier.height(28.dp))
-        if (permanentlyDenied) {
-            PrimaryButton(
-                text = "Open Settings",
-                onClick = {
-                    val intent = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
-                        data = Uri.fromParts("package", context.packageName, null)
-                    }
-                    context.startActivity(intent)
-                },
+    VaultScreen {
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center,
+            modifier = Modifier
+                .fillMaxSize()
+                .systemBarsPadding()
+                .padding(horizontal = 32.dp, vertical = 24.dp)
+        ) {
+            HeroIcon(icon = AppIcons.Camera)
+            Spacer(modifier = Modifier.height(20.dp))
+            Text(
+                text = "Camera Access Needed",
+                style = MaterialTheme.typography.headlineMedium,
+                color = MaterialTheme.colorScheme.onBackground,
+                textAlign = TextAlign.Center,
             )
-            Spacer(modifier = Modifier.height(10.dp))
+            Spacer(modifier = Modifier.height(6.dp))
+            Text(
+                text = if (permanentlyDenied)
+                    "Camera permission was denied. Please grant it in app settings to scan QR codes."
+                else
+                    "Grant camera permission to scan QR codes",
+                style = MaterialTheme.typography.bodyMedium,
+                textAlign = TextAlign.Center,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Spacer(modifier = Modifier.height(28.dp))
+            if (permanentlyDenied) {
+                PrimaryButton(
+                    text = "Open Settings",
+                    onClick = {
+                        val intent = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
+                            data = Uri.fromParts("package", context.packageName, null)
+                        }
+                        context.startActivity(intent)
+                    },
+                )
+                Spacer(modifier = Modifier.height(10.dp))
+            }
+            GrayButton(text = "Go Back", onClick = onNavigateBack, onSurface = false)
         }
-        GrayButton(text = "Go Back", onClick = onNavigateBack, onSurface = false)
     }
 }
