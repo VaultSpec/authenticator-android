@@ -4,9 +4,9 @@
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <!-- Launchers only promise the centre 66dp circle of the 108dp canvas; the mark is scaled
-         into it (about 48 x 53dp) so no shape clips the outer bars. -->
-    <group android:pivotX="54" android:pivotY="54" android:scaleX="0.68" android:scaleY="0.68">
+    <!-- Launchers show the middle 72dp of the 108dp canvas. The mark is about 37 x 41dp, the same share of
+         the icon as on iOS, and inside the centre 66dp circle that no shape clips. -->
+    <group android:pivotX="54" android:pivotY="54" android:scaleX="0.53" android:scaleY="0.53">
         <path android:fillColor="#FFFFFFFF"
             android:pathData="M21,37 Q23,37 23,39 L23,69 Q23,71 21,71 Q19,71 19,69 L19,39 Q19,37 21,37 Z" />
         <path android:fillColor="#FFFFFFFF"
