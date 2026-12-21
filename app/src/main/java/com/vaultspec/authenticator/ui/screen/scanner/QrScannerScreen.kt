@@ -17,14 +17,13 @@ import com.vaultspec.authenticator.ui.component.GrayButton
 import com.vaultspec.authenticator.ui.component.HeroIcon
 import com.vaultspec.authenticator.ui.component.PrimaryButton
 import com.vaultspec.authenticator.ui.component.VaultScreen
+import com.vaultspec.authenticator.ui.component.rememberPermissionRequest
 import com.vaultspec.authenticator.ui.theme.VaultSpecDimens
 import android.Manifest
 import android.content.Intent
 import android.net.Uri
 import android.provider.Settings
 import android.util.Size
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.camera.core.CameraSelector
 import androidx.camera.core.ImageAnalysis
 import androidx.camera.core.Preview
@@ -56,9 +55,7 @@ fun QrScannerScreen(
     var permissionDenied by remember { mutableStateOf(false) }
     val context = LocalContext.current
 
-    val permissionLauncher = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.RequestPermission()
-    ) { granted ->
+    val requestPermission = rememberPermissionRequest { granted ->
         hasCameraPermission = granted
         if (!granted) permissionDenied = true
     }
@@ -70,7 +67,7 @@ fun QrScannerScreen(
         if (granted) {
             hasCameraPermission = true
         } else {
-            permissionLauncher.launch(Manifest.permission.CAMERA)
+            requestPermission(Manifest.permission.CAMERA)
         }
     }
 

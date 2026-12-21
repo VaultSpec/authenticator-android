@@ -43,6 +43,7 @@ import com.vaultspec.authenticator.ui.component.SegmentedControl
 import com.vaultspec.authenticator.ui.component.TintedButton
 import com.vaultspec.authenticator.ui.component.VaultDialog
 import com.vaultspec.authenticator.ui.component.VaultScreen
+import com.vaultspec.authenticator.ui.component.rememberPermissionRequest
 import com.vaultspec.authenticator.ui.component.VaultSwitch
 import com.vaultspec.authenticator.ui.component.VaultTextField
 import com.vaultspec.authenticator.ui.theme.LocalVaultSpecColors
@@ -85,15 +86,13 @@ fun SettingsScreen(
         }
     }
 
-    val notificationPermissionLauncher = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.RequestPermission()
-    ) { }
+    val requestNotifications = rememberPermissionRequest { }
     val askForNotifications = {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
             ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) !=
             PackageManager.PERMISSION_GRANTED
         ) {
-            notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+            requestNotifications(Manifest.permission.POST_NOTIFICATIONS)
         }
     }
 

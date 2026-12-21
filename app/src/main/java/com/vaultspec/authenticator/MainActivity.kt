@@ -21,6 +21,7 @@ import androidx.fragment.app.FragmentActivity
 import com.vaultspec.authenticator.data.model.VaultState
 import com.vaultspec.authenticator.data.prefs.AppPreferencesManager
 import com.vaultspec.authenticator.data.repository.VaultRepository
+import com.vaultspec.authenticator.ui.component.PermissionPrompt
 import com.vaultspec.authenticator.ui.navigation.NavGraph
 import com.vaultspec.authenticator.ui.theme.VaultSpecTheme
 import dagger.hilt.android.AndroidEntryPoint
@@ -105,7 +106,8 @@ class MainActivity : FragmentActivity() {
         super.onPause()
         // If session timeout is "Immediately", lock the vault when paused (including recents)
         if (prefs.sessionTimeoutSeconds == 0 && vaultRepository.state.value is VaultState.Unlocked) {
-            vaultRepository.lock()
+            // Answering this app's own permission prompt isn't leaving; onStop locks if the user leaves from it
+            if (!PermissionPrompt.showing) vaultRepository.lock()
             // Temporarily set FLAG_SECURE to blank the recents thumbnail
             window.setFlags(
                 WindowManager.LayoutParams.FLAG_SECURE,
@@ -116,6 +118,8 @@ class MainActivity : FragmentActivity() {
 
     override fun onStop() {
         super.onStop()
+        PermissionPrompt.showing = false
+        if (prefs.sessionTimeoutSeconds == 0 && vaultRepository.state.value is VaultState.Unlocked) vaultRepository.lock()
         prefs.lastBackgroundTimestamp = SystemClock.elapsedRealtime()
     }
 
