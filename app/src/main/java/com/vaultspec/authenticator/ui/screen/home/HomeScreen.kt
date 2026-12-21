@@ -1,22 +1,17 @@
 package com.vaultspec.authenticator.ui.screen.home
 
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.ColorFilter
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -24,11 +19,11 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
 import kotlinx.coroutines.delay
-import com.vaultspec.authenticator.R
 import com.vaultspec.authenticator.data.db.entity.TokenEntry
 import com.vaultspec.authenticator.ui.component.AppIcons
 import com.vaultspec.authenticator.ui.component.CategoryTabs
 import com.vaultspec.authenticator.ui.component.CircleIconButton
+import com.vaultspec.authenticator.ui.component.GlassSurface
 import com.vaultspec.authenticator.ui.component.GroupCard
 import com.vaultspec.authenticator.ui.component.GroupDivider
 import com.vaultspec.authenticator.ui.component.HeroIcon
@@ -36,6 +31,7 @@ import com.vaultspec.authenticator.ui.component.SearchBar
 import com.vaultspec.authenticator.ui.component.TintedButton
 import com.vaultspec.authenticator.ui.component.TokenCard
 import com.vaultspec.authenticator.ui.component.VaultDialog
+import com.vaultspec.authenticator.ui.component.VaultScreen
 import com.vaultspec.authenticator.ui.theme.LocalVaultSpecColors
 import com.vaultspec.authenticator.ui.theme.VaultSpecDimens
 
@@ -52,7 +48,6 @@ fun HomeScreen(
     var tokenToDelete by remember { mutableStateOf<TokenEntry?>(null) }
     var showVendorFilter by remember { mutableStateOf(false) }
 
-    // While the list is on screen, pick up accounts added or deleted on other devices
     val lifecycleOwner = LocalLifecycleOwner.current
     LaunchedEffect(lifecycleOwner) {
         lifecycleOwner.repeatOnLifecycle(Lifecycle.State.RESUMED) {
@@ -79,12 +74,11 @@ fun HomeScreen(
         )
     }
 
-    // Vendor Filter Bottom Sheet
     if (showVendorFilter && state.multiAccountVendors.isNotEmpty()) {
         ModalBottomSheet(
             onDismissRequest = { showVendorFilter = false },
-            containerColor = MaterialTheme.colorScheme.background,
-            shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp),
+            containerColor = MaterialTheme.colorScheme.surface,
+            shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
             dragHandle = { BottomSheetDefaults.DragHandle(color = extra.tertiaryLabel) },
         ) {
             Column(
@@ -124,27 +118,13 @@ fun HomeScreen(
         }
     }
 
-    Scaffold(
-        floatingActionButton = {
-            CircleIconButton(
-                icon = AppIcons.Plus,
-                contentDescription = "Add account",
-                onClick = onAddAccount,
-                tint = Color.White,
-                containerColor = MaterialTheme.colorScheme.primary,
-                size = 60.dp,
-                modifier = Modifier.shadow(8.dp, CircleShape),
-            )
-        },
-        containerColor = MaterialTheme.colorScheme.background,
-    ) { padding ->
+    VaultScreen {
         LazyColumn(
-            contentPadding = PaddingValues(bottom = 96.dp),
+            contentPadding = PaddingValues(bottom = 32.dp),
             modifier = Modifier
                 .fillMaxSize()
-                .padding(padding)
+                .statusBarsPadding(),
         ) {
-            // Header
             item {
                 HeaderSection(
                     onSettings = onSettings,
@@ -152,23 +132,22 @@ fun HomeScreen(
                         viewModel.lock()
                         onLocked()
                     },
+                    onAddAccount = onAddAccount,
                     showFilterIcon = state.multiAccountVendors.isNotEmpty(),
                     isFilterActive = state.selectedVendorFilter != null,
                     onFilterClick = { showVendorFilter = true },
                 )
             }
 
-            // Search bar
             item {
                 Spacer(modifier = Modifier.height(16.dp))
                 SearchBar(
                     query = state.searchQuery,
                     onQueryChange = viewModel::onSearchQueryChange,
-                    placeholder = "Search services",
+                    placeholder = "Search accounts",
                 )
             }
 
-            // Category tabs
             item {
                 Spacer(modifier = Modifier.height(14.dp))
                 CategoryTabs(
@@ -179,16 +158,15 @@ fun HomeScreen(
                 Spacer(modifier = Modifier.height(10.dp))
             }
 
-            // Token cards
             if (state.tokens.isEmpty()) {
                 item {
                     EmptyState(isSearching = state.isSearching, onAddAccount = onAddAccount)
                 }
             } else {
-                itemsIndexed(
+                items(
                     items = state.tokens,
-                    key = { _, item -> item.entry.id }
-                ) { index, item ->
+                    key = { item -> item.entry.id },
+                ) { item ->
                     val dismissState = rememberSwipeToDismissBoxState(
                         confirmValueChange = { value ->
                             if (value == SwipeToDismissBoxValue.StartToEnd ||
@@ -203,16 +181,22 @@ fun HomeScreen(
                     SwipeToDismissBox(
                         state = dismissState,
                         backgroundContent = {
-                            val alignment = when (dismissState.dismissDirection) {
-                                SwipeToDismissBoxValue.StartToEnd -> Alignment.CenterStart
-                                SwipeToDismissBoxValue.EndToStart -> Alignment.CenterEnd
-                                else -> Alignment.Center
+                            // Only paint delete chrome while dragging — otherwise the layer
+                            // shows a permanent red wash and trash icon through the card.
+                            val offset = runCatching { dismissState.requireOffset() }.getOrDefault(0f)
+                            if (kotlin.math.abs(offset) < 2f) {
+                                Spacer(modifier = Modifier.fillMaxSize())
+                                return@SwipeToDismissBox
+                            }
+                            val alignment = when {
+                                offset > 0f -> Alignment.CenterStart
+                                else -> Alignment.CenterEnd
                             }
                             Box(
                                 contentAlignment = alignment,
                                 modifier = Modifier
                                     .fillMaxSize()
-                                    .padding(horizontal = VaultSpecDimens.ScreenPadding, vertical = 6.dp)
+                                    .padding(horizontal = VaultSpecDimens.ScreenPadding, vertical = 7.dp)
                                     .clip(VaultSpecDimens.CardShape)
                                     .background(extra.red),
                             ) {
@@ -233,13 +217,13 @@ fun HomeScreen(
                             code = item.code,
                             secondsRemaining = item.secondsRemaining,
                             period = item.entry.period,
-                            isFeatured = index == 0,
                             isRevealed = !state.tapToReveal || item.entry.id in state.revealedTokenIds,
                             isHighlighted = state.highlightedTokenId == item.entry.id,
+                            tapCopies = state.tapToCopy,
                             onTap = { viewModel.onTokenTap(item.entry.id, item.code) },
                             modifier = Modifier.padding(
                                 horizontal = VaultSpecDimens.ScreenPadding,
-                                vertical = 6.dp,
+                                vertical = 7.dp,
                             ),
                         )
                     }
@@ -253,6 +237,7 @@ fun HomeScreen(
 private fun HeaderSection(
     onSettings: () -> Unit,
     onLock: () -> Unit,
+    onAddAccount: () -> Unit,
     showFilterIcon: Boolean = false,
     isFilterActive: Boolean = false,
     onFilterClick: () -> Unit = {},
@@ -264,41 +249,26 @@ private fun HeaderSection(
             .padding(horizontal = VaultSpecDimens.ScreenPadding)
             .padding(top = 12.dp),
     ) {
-        Image(
-            painter = painterResource(R.drawable.vaultspec_logo_mask),
-            contentDescription = null,
-            modifier = Modifier.size(48.dp),
-            colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.onBackground),
+        Text(
+            text = "VaultSpec",
+            style = MaterialTheme.typography.displaySmall,
+            color = MaterialTheme.colorScheme.onBackground,
+            maxLines = 1,
+            modifier = Modifier.weight(1f),
         )
-
-        Spacer(modifier = Modifier.width(12.dp))
-
-        Column(modifier = Modifier.weight(1f)) {
-            Text(
-                text = "VaultSpec",
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            Text(
-                text = "Welcome Back",
-                style = MaterialTheme.typography.headlineMedium,
-                color = MaterialTheme.colorScheme.onBackground,
-                maxLines = 1,
-            )
-        }
 
         Spacer(modifier = Modifier.width(10.dp))
 
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            // Filter button (shown only when multi-account vendors exist)
             if (showFilterIcon) {
                 CircleIconButton(
-                    icon = if (isFilterActive) AppIcons.ListFilter else AppIcons.ListFilter,
+                    icon = AppIcons.ListFilter,
                     contentDescription = "Filter by vendor",
                     onClick = onFilterClick,
                     tint = if (isFilterActive) Color.White else MaterialTheme.colorScheme.onSurface,
                     containerColor = if (isFilterActive) MaterialTheme.colorScheme.primary
-                        else MaterialTheme.colorScheme.surface,
+                        else LocalVaultSpecColors.current.glass,
+                    bordered = !isFilterActive,
                 )
             }
 
@@ -306,14 +276,22 @@ private fun HeaderSection(
                 icon = AppIcons.Lock,
                 contentDescription = "Lock vault",
                 onClick = onLock,
-                tint = MaterialTheme.colorScheme.onSurface,
             )
 
             CircleIconButton(
                 icon = AppIcons.Settings,
                 contentDescription = "Settings",
                 onClick = onSettings,
-                tint = MaterialTheme.colorScheme.onSurface,
+            )
+
+            CircleIconButton(
+                icon = AppIcons.Plus,
+                contentDescription = "Add account",
+                onClick = onAddAccount,
+                tint = Color.White,
+                containerColor = MaterialTheme.colorScheme.primary,
+                size = 44.dp,
+                bordered = false,
             )
         }
     }
@@ -352,38 +330,45 @@ private fun VendorRow(
 
 @Composable
 private fun EmptyState(isSearching: Boolean, onAddAccount: () -> Unit) {
-    Column(
-        horizontalAlignment = Alignment.CenterHorizontally,
+    GlassSurface(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 40.dp, vertical = 56.dp)
+            .padding(horizontal = VaultSpecDimens.ScreenPadding, vertical = 24.dp),
+        shape = VaultSpecDimens.CardShape,
     ) {
-        HeroIcon(
-            icon = if (isSearching) AppIcons.SearchX else AppIcons.Shield,
-        )
-        Spacer(modifier = Modifier.height(20.dp))
-        Text(
-            text = if (isSearching) "No Results" else "No Accounts Yet",
-            style = MaterialTheme.typography.headlineMedium,
-            color = MaterialTheme.colorScheme.onBackground,
-            textAlign = TextAlign.Center,
-        )
-        Spacer(modifier = Modifier.height(6.dp))
-        Text(
-            text = if (isSearching) "Try a different search term."
-                else "Add your first account to start generating codes.",
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            textAlign = TextAlign.Center,
-        )
-        if (!isSearching) {
-            Spacer(modifier = Modifier.height(24.dp))
-            TintedButton(
-                text = "Add Account",
-                onClick = onAddAccount,
-                icon = AppIcons.Plus,
-                modifier = Modifier.widthIn(min = 200.dp),
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 32.dp, vertical = 40.dp),
+        ) {
+            HeroIcon(
+                icon = if (isSearching) AppIcons.SearchX else AppIcons.Shield,
             )
+            Spacer(modifier = Modifier.height(20.dp))
+            Text(
+                text = if (isSearching) "No Results" else "No Accounts Yet",
+                style = MaterialTheme.typography.headlineMedium,
+                color = MaterialTheme.colorScheme.onBackground,
+                textAlign = TextAlign.Center,
+            )
+            Spacer(modifier = Modifier.height(6.dp))
+            Text(
+                text = if (isSearching) "Try a different search term."
+                    else "Add your first account to start generating codes.",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center,
+            )
+            if (!isSearching) {
+                Spacer(modifier = Modifier.height(24.dp))
+                TintedButton(
+                    text = "Add Account",
+                    onClick = onAddAccount,
+                    icon = AppIcons.Plus,
+                    modifier = Modifier.widthIn(min = 200.dp),
+                )
+            }
         }
     }
 }

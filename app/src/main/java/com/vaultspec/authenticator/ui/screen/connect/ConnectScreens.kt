@@ -2,8 +2,6 @@ package com.vaultspec.authenticator.ui.screen.connect
 
 import android.Manifest
 import android.content.pm.PackageManager
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.camera.core.CameraSelector
 import androidx.camera.core.ImageAnalysis
 import androidx.camera.core.Preview
@@ -70,6 +68,8 @@ import com.vaultspec.authenticator.ui.component.AppIcons
 import com.vaultspec.authenticator.ui.component.CircleIconButton
 import com.vaultspec.authenticator.ui.component.ErrorText
 import com.vaultspec.authenticator.ui.component.PrimaryButton
+import com.vaultspec.authenticator.ui.component.VaultScreen
+import com.vaultspec.authenticator.ui.component.rememberPermissionRequest
 import com.vaultspec.authenticator.ui.component.VaultTextField
 import com.vaultspec.authenticator.ui.theme.VaultSpecDimens
 import kotlinx.coroutines.delay
@@ -78,7 +78,7 @@ import java.util.concurrent.Executors
 
 @Composable
 private fun StageScaffold(onClose: () -> Unit, closeIcon: Boolean = true, content: @Composable () -> Unit) {
-    Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
+    VaultScreen {
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
             modifier = Modifier
@@ -97,6 +97,13 @@ private fun StageScaffold(onClose: () -> Unit, closeIcon: Boolean = true, conten
             icon = if (closeIcon) AppIcons.CircleX else AppIcons.Check,
             contentDescription = if (closeIcon) "Cancel" else "Done",
             onClick = onClose,
+            tint = if (closeIcon) MaterialTheme.colorScheme.onSurface else Color.White,
+            containerColor = if (closeIcon) {
+                com.vaultspec.authenticator.ui.theme.LocalVaultSpecColors.current.glass
+            } else {
+                MaterialTheme.colorScheme.primary
+            },
+            bordered = closeIcon,
             modifier = Modifier
                 .statusBarsPadding()
                 .padding(horizontal = VaultSpecDimens.ScreenPadding, vertical = 8.dp)
@@ -197,8 +204,8 @@ fun ScanToConnectScreen(onCancel: () -> Unit, onConnected: () -> Unit, viewModel
     var cameraAllowed by remember {
         mutableStateOf(ContextCompat.checkSelfPermission(context, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED)
     }
-    val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { cameraAllowed = it }
-    LaunchedEffect(Unit) { if (!cameraAllowed) permission.launch(Manifest.permission.CAMERA) }
+    val requestPermission = rememberPermissionRequest { cameraAllowed = it }
+    LaunchedEffect(Unit) { if (!cameraAllowed) requestPermission(Manifest.permission.CAMERA) }
     LaunchedEffect(state.done) { if (state.done) onConnected() }
     LaunchedEffect(state.stage) { if (state.stage == ScanStage.Password) haptics.performHapticFeedback(HapticFeedbackType.LongPress) }
 

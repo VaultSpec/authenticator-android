@@ -1,6 +1,7 @@
 package com.vaultspec.authenticator.ui.component
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
@@ -35,6 +36,7 @@ fun SearchBar(
     placeholder: String = "Search",
 ) {
     val extra = LocalVaultSpecColors.current
+    val shape = RoundedCornerShape(16.dp)
     BasicTextField(
         value = query,
         onValueChange = onQueryChange,
@@ -52,8 +54,9 @@ fun SearchBar(
                 verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier
                     .height(44.dp)
-                    .clip(RoundedCornerShape(12.dp))
-                    .background(extra.fill)
+                    .clip(shape)
+                    .background(extra.glass)
+                    .border(1.dp, extra.glassBorder, shape)
                     .padding(horizontal = 12.dp),
             ) {
                 Icon(

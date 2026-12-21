@@ -18,6 +18,8 @@ data class VaultSpecExtraColors(
     val codeText: Color,       // TOTP digits
     val switchOff: Color,
     val segmentThumb: Color,
+    val glass: Color,          // translucent surface for chips / buttons
+    val glassBorder: Color,
     val green: Color,
     val orange: Color,
     val red: Color,
@@ -27,14 +29,15 @@ data class VaultSpecExtraColors(
     val gray: Color,
 )
 
-// Corner radii and metrics shared by every screen
+// Corner radii and metrics shared by every screen (iOS-aligned)
 object VaultSpecDimens {
-    val ScreenPadding = 20.dp
+    val ScreenPadding = 18.dp
     val ControlHeight = 52.dp
-    val CardShape = RoundedCornerShape(20.dp)
-    val GroupShape = RoundedCornerShape(16.dp)
-    val ControlShape = RoundedCornerShape(14.dp)
-    val DialogShape = RoundedCornerShape(24.dp)
+    val CardShape = RoundedCornerShape(30.dp)
+    val GroupShape = RoundedCornerShape(24.dp)
+    val ControlShape = RoundedCornerShape(16.dp)
+    val DialogShape = RoundedCornerShape(28.dp)
+    val CardPadding = 20.dp
 }
 
 private val LightExtraColors = VaultSpecExtraColors(
@@ -45,6 +48,8 @@ private val LightExtraColors = VaultSpecExtraColors(
     codeText = LightLabel,
     switchOff = Color(0xFFE3E3E8),
     segmentThumb = Color.White,
+    glass = LightGlass,
+    glassBorder = LightGlassBorder,
     green = GreenLight,
     orange = OrangeLight,
     red = RedLight,
@@ -62,6 +67,8 @@ private val DarkExtraColors = VaultSpecExtraColors(
     codeText = CodeAmberDark,
     switchOff = Color(0xFF48484A),
     segmentThumb = Color(0xFF636366),
+    glass = DarkGlass,
+    glassBorder = DarkGlassBorder,
     green = GreenDark,
     orange = OrangeDark,
     red = RedDark,
@@ -75,9 +82,13 @@ private val PitchBlackExtraColors = DarkExtraColors.copy(
     fill = PitchBlackFill,
     fillOnSurface = PitchBlackFillOnSurface,
     separator = PitchBlackSeparator,
+    glass = PitchBlackGlass,
+    glassBorder = PitchBlackGlassBorder,
 )
 
 val LocalVaultSpecColors = staticCompositionLocalOf { LightExtraColors }
+val LocalVaultSpecDarkTheme = staticCompositionLocalOf { false }
+val LocalVaultSpecPitchBlack = staticCompositionLocalOf { false }
 
 private val LightColorScheme = lightColorScheme(
     primary = AccentLight,
@@ -97,7 +108,7 @@ private val LightColorScheme = lightColorScheme(
     surfaceContainer = LightSurface,
     surfaceContainerHigh = LightSurface,
     surfaceContainerHighest = LightFillOnSurface,
-    background = LightBackground,
+    background = Color.Transparent,
     onBackground = LightLabel,
     outline = LightSeparator,
     outlineVariant = LightSeparator,
@@ -107,7 +118,6 @@ private val LightColorScheme = lightColorScheme(
 )
 
 private fun darkScheme(
-    background: Color,
     surface: Color,
     fillOnSurface: Color,
     separator: Color,
@@ -129,7 +139,7 @@ private fun darkScheme(
     surfaceContainer = surface,
     surfaceContainerHigh = surface,
     surfaceContainerHighest = fillOnSurface,
-    background = background,
+    background = Color.Transparent,
     onBackground = DarkLabel,
     outline = separator,
     outlineVariant = separator,
@@ -139,14 +149,12 @@ private fun darkScheme(
 )
 
 private val DarkColorScheme = darkScheme(
-    background = DarkBackground,
     surface = DarkSurface,
     fillOnSurface = DarkFillOnSurface,
     separator = DarkSeparator,
 )
 
 private val PitchBlackColorScheme = darkScheme(
-    background = PitchBlackBackground,
     surface = PitchBlackSurface,
     fillOnSurface = PitchBlackFillOnSurface,
     separator = PitchBlackSeparator,
@@ -169,7 +177,11 @@ fun VaultSpecTheme(
         else -> LightExtraColors
     }
 
-    CompositionLocalProvider(LocalVaultSpecColors provides extraColors) {
+    CompositionLocalProvider(
+        LocalVaultSpecColors provides extraColors,
+        LocalVaultSpecDarkTheme provides darkTheme,
+        LocalVaultSpecPitchBlack provides (pitchBlack && darkTheme),
+    ) {
         MaterialTheme(
             colorScheme = colorScheme,
             typography = VaultSpecTypography,

@@ -9,9 +9,11 @@ import android.text.format.DateUtils
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.biometric.BiometricPrompt
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -30,16 +32,18 @@ import androidx.fragment.app.FragmentActivity
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.vaultspec.authenticator.backup.AutoBackupScheduler
 import com.vaultspec.authenticator.ui.component.AppIcons
+import com.vaultspec.authenticator.ui.component.CircleIconButton
 import com.vaultspec.authenticator.ui.component.ErrorText
 import com.vaultspec.authenticator.ui.component.GroupCard
 import com.vaultspec.authenticator.ui.component.GroupDivider
-import com.vaultspec.authenticator.ui.component.IconTile
 import com.vaultspec.authenticator.ui.component.LargeTitle
 import com.vaultspec.authenticator.ui.component.NavBar
 import com.vaultspec.authenticator.ui.component.SectionHeader
 import com.vaultspec.authenticator.ui.component.SegmentedControl
 import com.vaultspec.authenticator.ui.component.TintedButton
 import com.vaultspec.authenticator.ui.component.VaultDialog
+import com.vaultspec.authenticator.ui.component.VaultScreen
+import com.vaultspec.authenticator.ui.component.rememberPermissionRequest
 import com.vaultspec.authenticator.ui.component.VaultSwitch
 import com.vaultspec.authenticator.ui.component.VaultTextField
 import com.vaultspec.authenticator.ui.theme.LocalVaultSpecColors
@@ -50,6 +54,7 @@ fun SettingsScreen(
     onNavigateBack: () -> Unit,
     onOpenAccount: () -> Unit,
     onConnectDevice: () -> Unit,
+    onLockNow: () -> Unit = {},
     viewModel: SettingsViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsState()
@@ -58,7 +63,6 @@ fun SettingsScreen(
     val accent = MaterialTheme.colorScheme.primary
     val snackbarHostState = remember { SnackbarHostState() }
 
-    // SAF folder picker for backup folder selection
     val backupFolderPickerLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.OpenDocumentTree()
     ) { uri ->
@@ -71,7 +75,6 @@ fun SettingsScreen(
         }
     }
 
-    // SAF file picker for restore
     val filePickerLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.OpenDocument()
     ) { uri ->
@@ -83,23 +86,18 @@ fun SettingsScreen(
         }
     }
 
-    // Automatic backups confirm with a notification: ask for permission when one is switched on
-    val notificationPermissionLauncher = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.RequestPermission()
-    ) { /* Backups work either way; a denial only means no confirmation */ }
+    val requestNotifications = rememberPermissionRequest { }
     val askForNotifications = {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
             ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) !=
             PackageManager.PERMISSION_GRANTED
         ) {
-            notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+            requestNotifications(Manifest.permission.POST_NOTIFICATIONS)
         }
     }
 
-    // Account state changes on the sign-in screen: re-read it whenever this screen comes back
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { viewModel.refreshCloudState() }
 
-    // Show snackbar for messages
     LaunchedEffect(state.message) {
         state.message?.let {
             snackbarHostState.showSnackbar(it)
@@ -107,356 +105,378 @@ fun SettingsScreen(
         }
     }
 
-    Scaffold(
-        topBar = { NavBar(onBack = onNavigateBack) },
-        snackbarHost = { SnackbarHost(snackbarHostState) },
-        containerColor = MaterialTheme.colorScheme.background,
-    ) { padding ->
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(padding)
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = VaultSpecDimens.ScreenPadding)
-        ) {
-            LargeTitle(text = "Settings")
-
-            Spacer(modifier = Modifier.height(24.dp))
-
-            // Security section
-            SectionHeader("Security")
-            GroupCard {
-                SettingsItem(
-                    icon = AppIcons.Key,
-                    iconColor = accent,
-                    title = "Change Password",
-                    subtitle = "Update your vault password",
-                    onClick = viewModel::onShowChangePassword,
-                )
-                GroupDivider()
-                SettingsToggleItem(
-                    icon = AppIcons.Fingerprint,
-                    iconColor = extra.green,
-                    title = "Biometric Unlock",
-                    subtitle = "Use fingerprint or face to unlock",
-                    checked = state.biometricEnabled,
-                    onCheckedChange = viewModel::onBiometricToggle,
-                )
-                GroupDivider()
-                SettingsItem(
-                    icon = AppIcons.Timer,
-                    iconColor = extra.orange,
-                    title = "Session Timeout",
-                    subtitle = "Lock after leaving the app",
-                    value = formatTimeout(state.sessionTimeoutSeconds),
-                    cycles = true,
-                    onClick = {
-                        val next = when (state.sessionTimeoutSeconds) {
-                            0 -> 120
-                            120 -> 300
-                            300 -> 600
-                            600 -> 900
-                            else -> 0
-                        }
-                        viewModel.onSessionTimeoutChange(next)
+    VaultScreen {
+        Scaffold(
+            topBar = {
+                NavBar(
+                    onBack = onNavigateBack,
+                    actions = {
+                        CircleIconButton(
+                            icon = AppIcons.Check,
+                            contentDescription = "Done",
+                            onClick = onNavigateBack,
+                            tint = Color.White,
+                            containerColor = accent,
+                            bordered = false,
+                        )
                     },
                 )
-            }
+            },
+            snackbarHost = { SnackbarHost(snackbarHostState) },
+            containerColor = Color.Transparent,
+        ) { padding ->
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(padding)
+                    .verticalScroll(rememberScrollState())
+                    .padding(horizontal = VaultSpecDimens.ScreenPadding)
+                    .padding(bottom = 32.dp),
+            ) {
+                LargeTitle(text = "Settings")
+                Spacer(modifier = Modifier.height(24.dp))
 
-            Spacer(modifier = Modifier.height(28.dp))
-
-            // Local Backup section
-            SectionHeader("Local Backup")
-            GroupCard {
-                SettingsItem(
-                    icon = AppIcons.Folder,
-                    iconColor = accent,
-                    title = "Backup Folder",
-                    subtitle = if (state.backupFolderUri != null) "Folder selected" else "Tap to select backup folder",
-                    action = if (state.backupFolderUri != null) "Change" else "Set",
-                    onClick = { backupFolderPickerLauncher.launch(null) },
-                )
-                GroupDivider()
-                SettingsItem(
-                    icon = AppIcons.LockKeyhole,
-                    iconColor = extra.gray,
-                    title = "Backup Password",
-                    subtitle = if (state.hasBackupPassword) "Password set" else "Tap to set backup password",
-                    action = if (state.hasBackupPassword) "Change" else "Set",
-                    onClick = viewModel::onShowBackupPasswordDialog,
-                )
-                GroupDivider()
-                SettingsItem(
-                    icon = AppIcons.CloudUpload,
-                    iconColor = extra.teal,
-                    title = "Back Up Now",
-                    subtitle = if (state.localLastBackupAt == 0L) "Save encrypted backup to selected folder"
-                        else lastBackupLabel(state.localLastBackupAt),
-                    onClick = { viewModel.onManualBackup(context) },
-                )
-                GroupDivider()
-                SettingsToggleItem(
-                    icon = AppIcons.RefreshCw,
-                    iconColor = extra.green,
-                    title = "Auto-backup",
-                    subtitle = "Back up to the folder on a schedule",
-                    checked = state.autoBackupEnabled,
-                    onCheckedChange = { enabled ->
-                        if (enabled) askForNotifications()
-                        viewModel.onAutoBackupToggle(enabled)
-                    },
-                )
-                GroupDivider()
-                SettingsItem(
-                    icon = AppIcons.CalendarClock,
-                    iconColor = extra.orange,
-                    title = "Frequency",
-                    subtitle = "Runs when you open VaultSpec",
-                    value = AutoBackupScheduler.periodLabel(state.localBackupPeriodDays),
-                    cycles = true,
-                    enabled = state.autoBackupEnabled,
-                    onClick = viewModel::onLocalBackupPeriodCycle,
-                )
-                GroupDivider()
-                SettingsItem(
-                    icon = AppIcons.History,
-                    iconColor = extra.indigo,
-                    title = "Restore from Backup",
-                    subtitle = "Import accounts from a backup file",
-                    onClick = viewModel::onShowRestoreDialog,
-                )
-            }
-
-            Spacer(modifier = Modifier.height(28.dp))
-
-            // Cloud Backup section
-            SectionHeader("Cloud Backup")
-            GroupCard {
-                val email = state.cloudEmail
-                if (email == null) {
-                    SettingsItem(
-                        icon = AppIcons.Cloud,
-                        iconColor = accent,
-                        title = "VaultSpec Account",
-                        subtitle = "Sign in to keep encrypted backups in the cloud",
-                        action = "Sign In",
-                        onClick = onOpenAccount,
-                    )
-                } else {
-                    SettingsItem(
-                        icon = AppIcons.User,
-                        iconColor = accent,
-                        title = email,
-                        subtitle = "VaultSpec account",
-                        onClick = null,
+                // ── Security (iOS order) ──
+                SectionHeader("Security")
+                GroupCard {
+                    SettingsToggleItem(
+                        icon = AppIcons.Fingerprint,
+                        title = "Biometric Unlock",
+                        subtitle = "Use fingerprint or face to unlock",
+                        checked = state.biometricEnabled,
+                        onCheckedChange = viewModel::onBiometricToggle,
                     )
                     GroupDivider()
-                    SettingsToggleItem(
-                        icon = AppIcons.Cloud,
-                        iconColor = extra.green,
-                        title = "Auto-backup",
-                        subtitle = "Encrypted on this device with your vault password",
-                        checked = state.cloudBackupEnabled,
-                        onCheckedChange = { enabled ->
-                            if (enabled) askForNotifications()
-                            viewModel.onCloudBackupToggle(enabled)
+                    SettingsItem(
+                        icon = AppIcons.Timer,
+                        title = "Auto-Lock",
+                        subtitle = "Lock after leaving the app",
+                        value = formatTimeout(state.sessionTimeoutSeconds),
+                        cycles = true,
+                        onClick = {
+                            val next = when (state.sessionTimeoutSeconds) {
+                                0 -> 120
+                                120 -> 300
+                                300 -> 600
+                                600 -> 900
+                                else -> 0
+                            }
+                            viewModel.onSessionTimeoutChange(next)
                         },
-                        enabled = !state.cloudBusy,
+                    )
+                    GroupDivider()
+                    SettingsItem(
+                        icon = AppIcons.Key,
+                        title = "Change Vault Password",
+                        subtitle = "Update your vault password",
+                        accentTitle = true,
+                        onClick = viewModel::onShowChangePassword,
+                    )
+                    GroupDivider()
+                    SettingsItem(
+                        icon = AppIcons.Lock,
+                        title = "Lock Now",
+                        subtitle = "Lock the vault immediately",
+                        accentTitle = true,
+                        onClick = {
+                            viewModel.lockNow()
+                            onLockNow()
+                        },
+                    )
+                }
+                Spacer(modifier = Modifier.height(28.dp))
+
+                // ── Behavior ──
+                SectionHeader("Behavior")
+                GroupCard {
+                    SettingsToggleItem(
+                        icon = AppIcons.Camera,
+                        title = "Allow Screenshots",
+                        subtitle = "When off, codes are blank in screenshots, screen recordings and mirrored screens.",
+                        checked = state.allowScreenshots,
+                        onCheckedChange = viewModel::onAllowScreenshotsToggle,
                     )
                     GroupDivider()
                     SettingsToggleItem(
-                        icon = AppIcons.RefreshCw,
-                        iconColor = extra.indigo,
-                        title = "Auto-sync",
-                        subtitle = state.cloudSyncError
-                            ?: "Accounts added or deleted here appear on your other devices with Auto-sync on",
-                        checked = state.cloudSyncEnabled,
-                        onCheckedChange = viewModel::onCloudSyncToggle,
-                        enabled = !state.cloudBusy,
+                        icon = AppIcons.Eye,
+                        title = "Tap to Reveal Codes",
+                        subtitle = "Codes are hidden until tapped (${state.revealTimeoutSeconds}s timeout).",
+                        checked = state.tapToReveal,
+                        onCheckedChange = viewModel::onTapToRevealToggle,
+                    )
+                    GroupDivider()
+                    SettingsToggleItem(
+                        icon = AppIcons.Copy,
+                        title = "Tap to Copy Code",
+                        subtitle = "Tap an account to copy its code to the clipboard.",
+                        checked = state.tapToCopy,
+                        onCheckedChange = viewModel::onTapToCopyToggle,
+                    )
+                    GroupDivider()
+                    SettingsToggleItem(
+                        icon = AppIcons.Highlighter,
+                        title = "Highlight Account on Tap",
+                        subtitle = "1st tap highlights, 2nd tap copies.",
+                        checked = state.highlightOnTap,
+                        onCheckedChange = viewModel::onHighlightOnTapToggle,
                     )
                     GroupDivider()
                     SettingsItem(
                         icon = AppIcons.CalendarClock,
-                        iconColor = extra.orange,
-                        title = "Frequency",
-                        subtitle = "Runs when you open VaultSpec",
-                        value = AutoBackupScheduler.periodLabel(state.cloudBackupPeriodDays),
+                        title = "Password Reminder",
+                        subtitle = "Ask for the vault password periodically.",
+                        value = "${state.passwordReminderDays} days",
                         cycles = true,
-                        enabled = state.cloudBackupEnabled,
-                        onClick = viewModel::onCloudBackupPeriodCycle,
+                        onClick = {
+                            val next = when (state.passwordReminderDays) {
+                                7 -> 15
+                                15 -> 30
+                                else -> 7
+                            }
+                            viewModel.onPasswordReminderDaysChange(next)
+                        },
+                    )
+                }
+                Spacer(modifier = Modifier.height(28.dp))
+
+                // ── Local Backup (Android-only) ──
+                SectionHeader("Local Backup")
+                GroupCard {
+                    SettingsItem(
+                        icon = AppIcons.Folder,
+                        title = "Backup Folder",
+                        subtitle = if (state.backupFolderUri != null) "Folder selected" else "Tap to select backup folder",
+                        action = if (state.backupFolderUri != null) "Change" else "Set",
+                        onClick = { backupFolderPickerLauncher.launch(null) },
+                    )
+                    GroupDivider()
+                    SettingsItem(
+                        icon = AppIcons.LockKeyhole,
+                        title = "Backup Password",
+                        subtitle = if (state.hasBackupPassword) "Password set" else "Tap to set backup password",
+                        action = if (state.hasBackupPassword) "Change" else "Set",
+                        onClick = viewModel::onShowBackupPasswordDialog,
                     )
                     GroupDivider()
                     SettingsItem(
                         icon = AppIcons.CloudUpload,
-                        iconColor = extra.teal,
                         title = "Back Up Now",
-                        subtitle = when {
-                            !state.cloudBackupEnabled -> "Turn on Auto-backup first"
-                            state.cloudBusy -> "Working…"
-                            state.cloudLastBackupAt == 0L -> "No backup yet"
-                            else -> lastBackupLabel(state.cloudLastBackupAt)
+                        subtitle = if (state.localLastBackupAt == 0L) "Save encrypted backup to selected folder"
+                            else lastBackupLabel(state.localLastBackupAt),
+                        onClick = { viewModel.onManualBackup(context) },
+                    )
+                    GroupDivider()
+                    SettingsToggleItem(
+                        icon = AppIcons.RefreshCw,
+                        title = "Auto-backup",
+                        subtitle = "Back up to the folder on a schedule",
+                        checked = state.autoBackupEnabled,
+                        onCheckedChange = { enabled ->
+                            if (enabled) askForNotifications()
+                            viewModel.onAutoBackupToggle(enabled)
                         },
-                        enabled = state.cloudBackupEnabled && !state.cloudBusy,
-                        onClick = viewModel::onCloudBackupNow,
                     )
                     GroupDivider()
                     SettingsItem(
-                        icon = AppIcons.Smartphone,
-                        iconColor = extra.indigo,
-                        title = "Connect a Device",
-                        subtitle = "Show a code to set up a new phone or iPhone",
-                        onClick = onConnectDevice,
+                        icon = AppIcons.CalendarClock,
+                        title = "Frequency",
+                        subtitle = "Runs when you open VaultSpec",
+                        value = AutoBackupScheduler.periodLabel(state.localBackupPeriodDays),
+                        cycles = true,
+                        enabled = state.autoBackupEnabled,
+                        onClick = viewModel::onLocalBackupPeriodCycle,
                     )
                     GroupDivider()
                     SettingsItem(
-                        icon = AppIcons.CloudDownload,
-                        iconColor = extra.indigo,
-                        title = "Restore from Cloud",
-                        subtitle = "Replace accounts with your latest cloud backup",
-                        onClick = { viewModel.onShowCloudDialog(CloudDialog.Restore) },
+                        icon = AppIcons.History,
+                        title = "Restore from Backup",
+                        subtitle = "Import accounts from a backup file",
+                        onClick = viewModel::onShowRestoreDialog,
+                    )
+                }
+                Spacer(modifier = Modifier.height(28.dp))
+
+                // ── Cloud Backup ──
+                SectionHeader("Cloud Backup")
+                GroupCard {
+                    val email = state.cloudEmail
+                    if (email == null) {
+                        SettingsItem(
+                            icon = AppIcons.Cloud,
+                            title = "VaultSpec Account",
+                            subtitle = "Sign in to keep encrypted backups in the cloud",
+                            action = "Sign In",
+                            onClick = onOpenAccount,
+                        )
+                    } else {
+                        SettingsItem(
+                            icon = AppIcons.User,
+                            title = email,
+                            subtitle = "VaultSpec account",
+                            onClick = null,
+                        )
+                        GroupDivider()
+                        SettingsToggleItem(
+                            icon = AppIcons.Cloud,
+                            title = "Auto-backup",
+                            subtitle = "Encrypted on this device with your vault password",
+                            checked = state.cloudBackupEnabled,
+                            onCheckedChange = { enabled ->
+                                if (enabled) askForNotifications()
+                                viewModel.onCloudBackupToggle(enabled)
+                            },
+                            enabled = !state.cloudBusy,
+                        )
+                        GroupDivider()
+                        SettingsToggleItem(
+                            icon = AppIcons.RefreshCw,
+                            title = "Auto-sync",
+                            subtitle = state.cloudSyncError
+                                ?: "Accounts added or deleted here appear on your other devices with Auto-sync on",
+                            checked = state.cloudSyncEnabled,
+                            onCheckedChange = viewModel::onCloudSyncToggle,
+                            enabled = !state.cloudBusy,
+                        )
+                        GroupDivider()
+                        SettingsItem(
+                            icon = AppIcons.CalendarClock,
+                            title = "Frequency",
+                            subtitle = "Runs when you open VaultSpec",
+                            value = AutoBackupScheduler.periodLabel(state.cloudBackupPeriodDays),
+                            cycles = true,
+                            enabled = state.cloudBackupEnabled,
+                            onClick = viewModel::onCloudBackupPeriodCycle,
+                        )
+                        GroupDivider()
+                        SettingsItem(
+                            icon = AppIcons.CloudUpload,
+                            title = "Back Up Now",
+                            subtitle = when {
+                                !state.cloudBackupEnabled -> "Turn on Auto-backup first"
+                                state.cloudBusy -> "Working…"
+                                state.cloudLastBackupAt == 0L -> "No backup yet"
+                                else -> lastBackupLabel(state.cloudLastBackupAt)
+                            },
+                            enabled = state.cloudBackupEnabled && !state.cloudBusy,
+                            onClick = viewModel::onCloudBackupNow,
+                        )
+                        GroupDivider()
+                        SettingsItem(
+                            icon = AppIcons.Smartphone,
+                            title = "Connect a Device",
+                            subtitle = "Show a code to set up a new phone or iPhone",
+                            onClick = onConnectDevice,
+                        )
+                        GroupDivider()
+                        SettingsItem(
+                            icon = AppIcons.CloudDownload,
+                            title = "Restore from Cloud",
+                            subtitle = "Replace accounts with your latest cloud backup",
+                            onClick = { viewModel.onShowCloudDialog(CloudDialog.Restore) },
+                        )
+                        GroupDivider()
+                        SettingsItem(
+                            icon = AppIcons.LogOut,
+                            title = "Sign Out",
+                            subtitle = "Cloud backups stay in your account",
+                            onClick = viewModel::onCloudSignOut,
+                        )
+                        GroupDivider()
+                        SettingsItem(
+                            icon = AppIcons.UserX,
+                            title = "Delete Account",
+                            subtitle = "Remove your account and all cloud backups",
+                            titleColor = extra.red,
+                            onClick = { viewModel.onShowCloudDialog(CloudDialog.DeleteAccount) },
+                        )
+                    }
+                }
+                SectionFooter(
+                    "Backups are encrypted on this device. The server only stores ciphertext.",
+                )
+                Spacer(modifier = Modifier.height(20.dp))
+
+                // ── Vault ──
+                SectionHeader("Vault")
+                GroupCard {
+                    SettingsLabeledRow(label = "Accounts", value = state.accountCount.toString())
+                    GroupDivider(startIndent = 16.dp)
+                    SettingsLabeledRow(label = "Encryption", value = "AES-256-GCM")
+                }
+                SectionFooter(
+                    "Codes are generated on this device. The vault locks whenever VaultSpec leaves the screen.",
+                )
+                Spacer(modifier = Modifier.height(20.dp))
+
+                // ── Appearance (Android-only) ──
+                SectionHeader("Appearance")
+                GroupCard {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp),
+                    ) {
+                        SoftAccentIcon(AppIcons.Moon)
+                        Spacer(modifier = Modifier.width(12.dp))
+                        Text("Theme", style = MaterialTheme.typography.bodyLarge)
+                    }
+                    SegmentedControl(
+                        options = listOf("system" to "System", "light" to "Light", "dark" to "Dark"),
+                        selected = state.themeMode,
+                        onSelect = viewModel::onThemeModeChange,
+                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
+                    )
+                    GroupDivider()
+                    SettingsToggleItem(
+                        icon = AppIcons.Contrast,
+                        title = "Pitch Black",
+                        subtitle = "AMOLED-friendly pure black theme",
+                        checked = state.pitchBlack,
+                        onCheckedChange = viewModel::onPitchBlackToggle,
+                        enabled = state.themeMode == "dark",
+                    )
+                }
+                Spacer(modifier = Modifier.height(28.dp))
+
+                // ── About ──
+                SectionHeader("About")
+                GroupCard {
+                    SettingsItem(
+                        icon = AppIcons.Info,
+                        title = "Version",
+                        subtitle = "VaultSpec Authenticator",
+                        value = context.packageManager.getPackageInfo(context.packageName, 0).versionName,
+                        onClick = null,
                     )
                     GroupDivider()
                     SettingsItem(
-                        icon = AppIcons.LogOut,
-                        iconColor = extra.gray,
-                        title = "Sign Out",
-                        subtitle = "Cloud backups stay in your account",
-                        onClick = viewModel::onCloudSignOut,
+                        icon = AppIcons.ShieldCheck,
+                        title = "Privacy Policy",
+                        subtitle = "View our privacy policy",
+                        accentTitle = true,
+                        onClick = {
+                            context.startActivity(
+                                Intent(Intent.ACTION_VIEW, Uri.parse("https://www.vaultspec.in/privacy")),
+                            )
+                        },
                     )
                     GroupDivider()
                     SettingsItem(
-                        icon = AppIcons.UserX,
-                        iconColor = extra.red,
-                        title = "Delete Account",
-                        subtitle = "Remove your account and all cloud backups",
-                        titleColor = extra.red,
-                        onClick = { viewModel.onShowCloudDialog(CloudDialog.DeleteAccount) },
+                        icon = AppIcons.Info,
+                        title = "vaultspec.in",
+                        subtitle = "Product website",
+                        accentTitle = true,
+                        onClick = {
+                            context.startActivity(
+                                Intent(Intent.ACTION_VIEW, Uri.parse("https://www.vaultspec.in")),
+                            )
+                        },
                     )
                 }
             }
-
-            Spacer(modifier = Modifier.height(28.dp))
-
-            // Appearance section
-            SectionHeader("Appearance")
-            GroupCard {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp),
-                ) {
-                    IconTile(icon = AppIcons.Moon, color = extra.indigo)
-                    Spacer(modifier = Modifier.width(12.dp))
-                    Text("Theme", style = MaterialTheme.typography.bodyLarge)
-                }
-                SegmentedControl(
-                    options = listOf("system" to "System", "light" to "Light", "dark" to "Dark"),
-                    selected = state.themeMode,
-                    onSelect = viewModel::onThemeModeChange,
-                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
-                )
-                GroupDivider()
-                SettingsToggleItem(
-                    icon = AppIcons.Contrast,
-                    iconColor = extra.gray,
-                    title = "Pitch Black",
-                    subtitle = "AMOLED-friendly pure black theme",
-                    checked = state.pitchBlack,
-                    onCheckedChange = viewModel::onPitchBlackToggle,
-                    enabled = state.themeMode == "dark",
-                )
-            }
-
-            Spacer(modifier = Modifier.height(28.dp))
-
-            // Behavior section
-            SectionHeader("Behavior")
-            GroupCard {
-                SettingsToggleItem(
-                    icon = AppIcons.Smartphone,
-                    iconColor = extra.pink,
-                    title = "Allow Screenshots",
-                    subtitle = "Allow capturing screenshots of the app. Requires the app to be re-opened",
-                    checked = state.allowScreenshots,
-                    onCheckedChange = viewModel::onAllowScreenshotsToggle,
-                )
-                GroupDivider()
-                SettingsToggleItem(
-                    icon = AppIcons.Eye,
-                    iconColor = extra.teal,
-                    title = "Tap to Reveal Codes",
-                    subtitle = "Codes are hidden until tapped (${state.revealTimeoutSeconds}s timeout)",
-                    checked = state.tapToReveal,
-                    onCheckedChange = viewModel::onTapToRevealToggle,
-                )
-                GroupDivider()
-                SettingsToggleItem(
-                    icon = AppIcons.Copy,
-                    iconColor = accent,
-                    title = "Tap to Copy Code",
-                    subtitle = "Tap a token to copy code to clipboard",
-                    checked = state.tapToCopy,
-                    onCheckedChange = viewModel::onTapToCopyToggle,
-                )
-                GroupDivider()
-                SettingsToggleItem(
-                    icon = AppIcons.Highlighter,
-                    iconColor = extra.orange,
-                    title = "Highlight Token on Tap",
-                    subtitle = "1st tap highlights, 2nd tap copies",
-                    checked = state.highlightOnTap,
-                    onCheckedChange = viewModel::onHighlightOnTapToggle,
-                )
-                GroupDivider()
-                SettingsItem(
-                    icon = AppIcons.CalendarClock,
-                    iconColor = extra.red,
-                    title = "Password Reminder",
-                    subtitle = "Ask for the password periodically",
-                    value = "${state.passwordReminderDays} days",
-                    cycles = true,
-                    onClick = {
-                        // Cycle between 7, 15, 30
-                        val next = when (state.passwordReminderDays) {
-                            7 -> 15
-                            15 -> 30
-                            else -> 7
-                        }
-                        viewModel.onPasswordReminderDaysChange(next)
-                    },
-                )
-            }
-
-            Spacer(modifier = Modifier.height(28.dp))
-
-            // About section
-            SectionHeader("About")
-            GroupCard {
-                SettingsItem(
-                    icon = AppIcons.Info,
-                    iconColor = extra.gray,
-                    title = "VaultSpec Authenticator",
-                    subtitle = "Local encrypted TOTP vault",
-                    value = context.packageManager.getPackageInfo(context.packageName, 0).versionName,
-                    onClick = null,
-                )
-                GroupDivider()
-                SettingsItem(
-                    icon = AppIcons.ShieldCheck,
-                    iconColor = accent,
-                    title = "Privacy Policy",
-                    subtitle = "View our privacy policy",
-                    onClick = {
-                        val intent = Intent(Intent.ACTION_VIEW, Uri.parse("https://www.vaultspec.in/privacy"))
-                        context.startActivity(intent)
-                    },
-                )
-            }
-
-            Spacer(modifier = Modifier.height(32.dp))
         }
     }
 
-    // Change Password Dialog
+    // ── Dialogs (unchanged behavior) ──
     if (state.showChangePassword) {
         VaultDialog(
             title = "Change Password",
@@ -482,7 +502,6 @@ fun SettingsScreen(
         }
     }
 
-    // Backup Password Dialog
     if (state.showBackupPasswordDialog) {
         VaultDialog(
             title = if (state.hasBackupPassword) "Change Backup Password" else "Set Backup Password",
@@ -505,7 +524,6 @@ fun SettingsScreen(
         }
     }
 
-    // Restore Dialog
     if (state.showRestoreDialog) {
         VaultDialog(
             title = "Restore from Backup",
@@ -532,7 +550,6 @@ fun SettingsScreen(
         }
     }
 
-    // Cloud dialogs
     when (state.cloudDialog) {
         CloudDialog.Enable -> VaultDialog(
             title = "Turn On Cloud Backup",
@@ -630,7 +647,6 @@ fun SettingsScreen(
         null -> Unit
     }
 
-    // Biometric enrollment via BiometricPrompt
     LaunchedEffect(state.showBiometricPrompt, state.biometricEnrollCipher) {
         if (state.showBiometricPrompt && state.biometricEnrollCipher != null) {
             viewModel.onBiometricPromptShown()
@@ -645,9 +661,7 @@ fun SettingsScreen(
                 override fun onAuthenticationError(errorCode: Int, errString: CharSequence) {
                     viewModel.onBiometricEnrollError(errString.toString())
                 }
-                override fun onAuthenticationFailed() {
-                    // Prompt stays open for retry
-                }
+                override fun onAuthenticationFailed() { }
             })
             val promptInfo = BiometricPrompt.PromptInfo.Builder()
                 .setTitle("Enable Biometric Unlock")
@@ -660,9 +674,59 @@ fun SettingsScreen(
 }
 
 @Composable
+private fun SoftAccentIcon(icon: ImageVector) {
+    val accent = MaterialTheme.colorScheme.primary
+    Box(
+        contentAlignment = Alignment.Center,
+        modifier = Modifier
+            .size(30.dp)
+            .background(accent.copy(alpha = 0.14f), RoundedCornerShape(8.dp)),
+    ) {
+        Icon(
+            imageVector = icon,
+            contentDescription = null,
+            tint = accent,
+            modifier = Modifier.size(18.dp),
+        )
+    }
+}
+
+@Composable
+private fun SectionFooter(text: String) {
+    Text(
+        text = text,
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp),
+    )
+}
+
+@Composable
+private fun SettingsLabeledRow(label: String, value: String) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = 52.dp)
+            .padding(horizontal = 16.dp),
+    ) {
+        Text(
+            text = label,
+            style = MaterialTheme.typography.bodyLarge,
+            color = MaterialTheme.colorScheme.onSurface,
+            modifier = Modifier.weight(1f),
+        )
+        Text(
+            text = value,
+            style = MaterialTheme.typography.bodyLarge,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+}
+
+@Composable
 private fun SettingsRow(
     icon: ImageVector,
-    iconColor: Color,
     title: String,
     subtitle: String,
     modifier: Modifier = Modifier,
@@ -677,11 +741,7 @@ private fun SettingsRow(
             .heightIn(min = 60.dp)
             .padding(horizontal = 16.dp, vertical = 10.dp),
     ) {
-        IconTile(
-            icon = icon,
-            color = iconColor,
-            modifier = Modifier.alpha(if (enabled) 1f else 0.4f),
-        )
+        SoftAccentIcon(icon)
         Spacer(modifier = Modifier.width(12.dp))
         Column(
             modifier = Modifier
@@ -709,7 +769,6 @@ private fun SettingsRow(
 @Composable
 private fun SettingsItem(
     icon: ImageVector,
-    iconColor: Color,
     title: String,
     subtitle: String,
     onClick: (() -> Unit)?,
@@ -717,23 +776,28 @@ private fun SettingsItem(
     action: String? = null,
     cycles: Boolean = false,
     enabled: Boolean = true,
+    accentTitle: Boolean = false,
     titleColor: Color = MaterialTheme.colorScheme.onSurface,
 ) {
     val extra = LocalVaultSpecColors.current
+    val resolvedTitleColor = when {
+        !enabled -> titleColor
+        accentTitle -> MaterialTheme.colorScheme.primary
+        else -> titleColor
+    }
     SettingsRow(
         icon = icon,
-        iconColor = iconColor,
         title = title,
         subtitle = subtitle,
         enabled = enabled,
-        titleColor = titleColor,
+        titleColor = resolvedTitleColor,
         modifier = if (onClick != null) Modifier.clickable(enabled = enabled, onClick = onClick) else Modifier,
     ) {
         if (value != null) {
             Text(
                 text = value,
                 style = MaterialTheme.typography.bodyLarge,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                color = MaterialTheme.colorScheme.primary,
                 maxLines = 1,
             )
         }
@@ -750,7 +814,7 @@ private fun SettingsItem(
             Icon(
                 imageVector = if (cycles) AppIcons.ChevronsUpDown else AppIcons.ChevronRight,
                 contentDescription = null,
-                tint = extra.tertiaryLabel,
+                tint = if (cycles) MaterialTheme.colorScheme.primary else extra.tertiaryLabel,
                 modifier = Modifier.size(20.dp),
             )
         }
@@ -760,7 +824,6 @@ private fun SettingsItem(
 @Composable
 private fun SettingsToggleItem(
     icon: ImageVector,
-    iconColor: Color,
     title: String,
     subtitle: String,
     checked: Boolean,
@@ -769,7 +832,6 @@ private fun SettingsToggleItem(
 ) {
     SettingsRow(
         icon = icon,
-        iconColor = iconColor,
         title = title,
         subtitle = subtitle,
         enabled = enabled,

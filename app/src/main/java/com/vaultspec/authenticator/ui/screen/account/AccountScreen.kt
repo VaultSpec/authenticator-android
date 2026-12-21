@@ -17,6 +17,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.compose.ui.graphics.Color
 import com.vaultspec.authenticator.ui.component.AppIcons
 import com.vaultspec.authenticator.ui.component.ErrorText
 import com.vaultspec.authenticator.ui.component.HeroIcon
@@ -25,6 +26,7 @@ import com.vaultspec.authenticator.ui.component.NavBar
 import com.vaultspec.authenticator.ui.component.PlainButton
 import com.vaultspec.authenticator.ui.component.PrimaryButton
 import com.vaultspec.authenticator.ui.component.TintedButton
+import com.vaultspec.authenticator.ui.component.VaultScreen
 import com.vaultspec.authenticator.ui.component.VaultTextField
 import com.vaultspec.authenticator.ui.theme.VaultSpecDimens
 
@@ -48,26 +50,28 @@ fun AccountScreen(
         }
     }
 
-    Scaffold(
-        topBar = { NavBar(onBack = onNavigateBack) },
-        snackbarHost = { SnackbarHost(snackbarHostState) },
-        containerColor = MaterialTheme.colorScheme.background,
-    ) { padding ->
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(padding)
-                .consumeWindowInsets(padding)
-                .imePadding()
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = VaultSpecDimens.ScreenPadding)
-        ) {
-            when (state.mode) {
-                AccountMode.EnterCode -> EnterCodeContent(state, viewModel)
-                AccountMode.ResetPassword -> ResetPasswordContent(state, viewModel)
-                else -> CredentialsContent(state, viewModel)
+    VaultScreen {
+        Scaffold(
+            topBar = { NavBar(onBack = onNavigateBack) },
+            snackbarHost = { SnackbarHost(snackbarHostState) },
+            containerColor = Color.Transparent,
+        ) { padding ->
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(padding)
+                    .consumeWindowInsets(padding)
+                    .imePadding()
+                    .verticalScroll(rememberScrollState())
+                    .padding(horizontal = VaultSpecDimens.ScreenPadding)
+            ) {
+                when (state.mode) {
+                    AccountMode.EnterCode -> EnterCodeContent(state, viewModel)
+                    AccountMode.ResetPassword -> ResetPasswordContent(state, viewModel)
+                    else -> CredentialsContent(state, viewModel)
+                }
+                Spacer(modifier = Modifier.height(24.dp))
             }
-            Spacer(modifier = Modifier.height(24.dp))
         }
     }
 }

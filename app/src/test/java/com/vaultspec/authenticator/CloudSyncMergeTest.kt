@@ -7,7 +7,7 @@ import org.junit.Test
 
 class CloudSyncMergeTest {
     private fun merge(local: List<String>, remote: List<String>, base: List<String>): List<String> {
-        val (kept, incoming) = CloudBackupManager.merge(local, remote, base.toSet()) { it }
+        val (kept, incoming) = CloudBackupManager.merge(local, remote, base.toSet(), { it })
         return local.filter { it in kept } + incoming
     }
 

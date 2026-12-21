@@ -4,8 +4,6 @@ import android.content.Intent
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.biometric.BiometricPrompt
-import androidx.compose.foundation.Image
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -14,24 +12,23 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.FragmentActivity
 import androidx.hilt.navigation.compose.hiltViewModel
-import com.vaultspec.authenticator.R
 import com.vaultspec.authenticator.ui.component.AppIcons
 import com.vaultspec.authenticator.ui.component.ErrorText
 import com.vaultspec.authenticator.ui.component.GroupCard
 import com.vaultspec.authenticator.ui.component.IconTile
+import com.vaultspec.authenticator.ui.component.LogoMark
 import com.vaultspec.authenticator.ui.component.PlainButton
 import com.vaultspec.authenticator.ui.component.PrimaryButton
 import com.vaultspec.authenticator.ui.component.SectionHeader
 import com.vaultspec.authenticator.ui.component.TintedButton
 import com.vaultspec.authenticator.ui.component.VaultDialog
+import com.vaultspec.authenticator.ui.component.VaultScreen
 import com.vaultspec.authenticator.ui.component.VaultSwitch
 import com.vaultspec.authenticator.ui.component.VaultTextField
 import com.vaultspec.authenticator.ui.theme.LocalVaultSpecColors
@@ -72,11 +69,11 @@ fun SetupScreen(
         }
     }
 
+    VaultScreen {
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         modifier = Modifier
             .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background)
             .systemBarsPadding()
             .imePadding()
             .verticalScroll(rememberScrollState())
@@ -84,13 +81,7 @@ fun SetupScreen(
     ) {
         Spacer(modifier = Modifier.height(32.dp))
 
-        // VaultSpec logo
-        Image(
-            painter = painterResource(R.drawable.vaultspec_logo_mask),
-            contentDescription = null,
-            modifier = Modifier.size(88.dp),
-            colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.onBackground),
-        )
+        LogoMark(size = 88.dp)
 
         Spacer(modifier = Modifier.height(16.dp))
 
@@ -173,6 +164,7 @@ fun SetupScreen(
         )
 
         Spacer(modifier = Modifier.height(24.dp))
+    }
     }
 
     // Cloud restore dialog

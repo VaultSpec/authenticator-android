@@ -210,6 +210,7 @@ fun NavGraph(
                 onNavigateBack = { navController.popBackStack() },
                 onOpenAccount = { navController.navigate(Routes.ACCOUNT) },
                 onConnectDevice = { navController.navigate(Routes.CONNECT_SHOW) },
+                onLockNow = { /* vault lock navigates via LaunchedEffect */ },
             )
         }
 

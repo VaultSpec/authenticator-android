@@ -2,9 +2,9 @@ package com.vaultspec.authenticator.ui.theme
 
 import androidx.compose.ui.graphics.Color
 
-// ── Accent & semantic colors (light / dark variants) ──
-val AccentLight = Color(0xFF007AFF)
-val AccentDark = Color(0xFF0A84FF)
+// ── Accent & semantic colors (aligned with iOS AccentColor) ──
+val AccentLight = Color(0xFF0A7CFF)
+val AccentDark = Color(0xFF308EFF)
 
 val RedLight = Color(0xFFFF3B30)
 val RedDark = Color(0xFFFF453A)
@@ -24,29 +24,56 @@ val GrayDark = Color(0xFF8E8E93)
 // Warm amber for TOTP digits on dark backgrounds
 val CodeAmberDark = Color(0xFFFFB84D)
 
-// ── Light palette — grouped background with white cards ──
-val LightBackground = Color(0xFFF2F2F7)
-val LightSurface = Color(0xFFFFFFFF)
-val LightFill = Color(0xFFE9E9EE)          // controls sitting on the background
-val LightFillOnSurface = Color(0xFFF2F2F7) // controls sitting on a card
-val LightSeparator = Color(0xFFD9D9DE)
+// ── Light palette — mesh shows through; glass cards sit on top ──
+val LightBackground = Color(0xFFDCE8FF)          // mesh base (window flash)
+val LightSurface = Color(0xE6FFFFFF)             // ~90% white glass
+val LightGlass = Color(0xB3FFFFFF)               // ~70% white for chips / controls
+val LightGlassBorder = Color(0x66FFFFFF)
+val LightFill = Color(0x99FFFFFF)
+val LightFillOnSurface = Color(0x14000000)
+val LightSeparator = Color(0x33000000)
 val LightLabel = Color(0xFF000000)
 val LightSecondaryLabel = Color(0xFF6C6C72)
 val LightTertiaryLabel = Color(0xFFAEAEB2)
 
-// ── Dark palette — elevated grays ──
-val DarkBackground = Color(0xFF1C1C1E)
-val DarkSurface = Color(0xFF2C2C2E)
-val DarkFill = Color(0xFF2C2C2E)
-val DarkFillOnSurface = Color(0xFF3A3A3C)
-val DarkSeparator = Color(0xFF444447)
+// ── Dark palette — deep navy mesh + elevated glass (opaque enough to hide swipe layers) ──
+val DarkBackground = Color(0xFF080C1C)           // mesh base
+val DarkSurface = Color(0xE6222A3E)              // ~90% navy glass
+val DarkGlass = Color(0xCC2A3348)
+val DarkGlassBorder = Color(0x33FFFFFF)
+val DarkFill = Color(0x992A3348)
+val DarkFillOnSurface = Color(0x33FFFFFF)
+val DarkSeparator = Color(0x33FFFFFF)
 val DarkLabel = Color(0xFFFFFFFF)
 val DarkSecondaryLabel = Color(0xFF98989F)
 val DarkTertiaryLabel = Color(0xFF636366)
 
-// ── Pitch Black (AMOLED) palette ──
+// ── Pitch Black (AMOLED) — still mesh-friendly, darker glass ──
 val PitchBlackBackground = Color(0xFF000000)
-val PitchBlackSurface = Color(0xFF1C1C1E)
-val PitchBlackFill = Color(0xFF1C1C1E)
-val PitchBlackFillOnSurface = Color(0xFF2C2C2E)
-val PitchBlackSeparator = Color(0xFF38383A)
+val PitchBlackSurface = Color(0xE6141824)
+val PitchBlackGlass = Color(0xCC1A2030)
+val PitchBlackGlassBorder = Color(0x28FFFFFF)
+val PitchBlackFill = Color(0x991A2030)
+val PitchBlackFillOnSurface = Color(0x28FFFFFF)
+val PitchBlackSeparator = Color(0x28FFFFFF)
+
+// Mesh gradient stops (iOS Backdrop.swift)
+val MeshDarkA = Color(0xFF080D24)
+val MeshDarkB = Color(0xFF0F2970)
+val MeshDarkC = Color(0xFF050A1F)
+val MeshDarkD = Color(0xFF261461)
+val MeshDarkE = Color(0xFF005CD1)
+val MeshDarkF = Color(0xFF05385C)
+val MeshDarkG = Color(0xFF050817)
+val MeshDarkH = Color(0xFF0D1F4D)
+val MeshDarkI = Color(0xFF1F0A3D)
+
+val MeshLightA = Color(0xFFDBE8FF)
+val MeshLightB = Color(0xFF9EC7FF)
+val MeshLightC = Color(0xFFE6E0FF)
+val MeshLightD = Color(0xFFC7B8FF)
+val MeshLightE = Color(0xFF5C99FF)
+val MeshLightF = Color(0xFFA8E6FA)
+val MeshLightG = Color(0xFFEDF2FF)
+val MeshLightH = Color(0xFFB3D1FF)
+val MeshLightI = Color(0xFFE0D6FF)
