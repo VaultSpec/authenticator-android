@@ -125,6 +125,11 @@ class AppPreferencesManager @Inject constructor(
         get() = prefs.getString(KEY_CLOUD_EMAIL, null)
         set(value) = putOrRemove(KEY_CLOUD_EMAIL, value)
 
+    /** The VaultSpec account is version 2: its password is proved with OPAQUE, never sent. */
+    var cloudAccountV2: Boolean
+        get() = prefs.getBoolean("cloud_account_v2", false)
+        set(value) { prefs.edit().putBoolean("cloud_account_v2", value).apply() }
+
     var cloudAccessToken: String?
         get() = prefs.getString(KEY_CLOUD_ACCESS_TOKEN, null)
         set(value) = putOrRemove(KEY_CLOUD_ACCESS_TOKEN, value)

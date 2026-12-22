@@ -15,6 +15,15 @@ import com.vaultspec.authenticator.data.model.CloudPairingClaim
 import com.vaultspec.authenticator.data.model.CloudPairingStatus
 import com.vaultspec.authenticator.data.model.CloudSession
 import com.vaultspec.authenticator.data.prefs.AppPreferencesManager
+import kotlinx.coroutines.runBlocking
+import me.vaultspec.account.AccountClient
+import me.vaultspec.account.AccountException
+import me.vaultspec.account.AccountServerException
+import me.vaultspec.account.AccountSession
+import me.vaultspec.account.NameStatus
+import me.vaultspec.account.RecoveryStart
+import me.vaultspec.account.SignInResult
+import me.vaultspec.account.SignedIn
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import okhttp3.Request
@@ -45,6 +54,9 @@ class CloudApi @Inject constructor(
         .writeTimeout(30, TimeUnit.SECONDS)
         .build()
     private val refreshLock = Any()
+    /** VaultSpec accounts, version 2 (OPAQUE sign-in, keys made on the device): the Rust core through vaultspec-account. */
+    private val accounts = AccountClient(baseUrl, app = APP, device = "android", http = client)
+    @Volatile private var v2Available: Boolean? = null
 
     private companion object {
         /** Tells Cloud which app is signing in. */
@@ -103,8 +115,84 @@ class CloudApi @Inject constructor(
 
     /** Deletes the account and every cloud backup. */
     fun deleteAccount(password: String) {
-        call("DELETE", "/v1/account", mapOf("password" to password), auth = true)
+        if (prefs.cloudAccountV2) {
+            // Version 2: a fresh OPAQUE check stands in for the password, which never leaves the device
+            call("GET", "/v2/account", auth = true)          // refreshes the access token if it expired
+            val access = prefs.cloudAccessToken ?: throw CloudException("unauthorized", "Sign in to your VaultSpec account.")
+            val token = v2 { accounts.reauth(AccountSession(access, ""), password) }
+            call("DELETE", "/v2/account", mapOf("reauthToken" to token), auth = true)
+        } else {
+            call("DELETE", "/v1/account", mapOf("password" to password), auth = true)
+        }
         clearSession()
+    }
+
+    // ── Version 2 accounts (spec/account.md in vaultspec-account) ──
+
+    /** Whether Cloud has version 2 accounts on (then new accounts take a username). Checked once. */
+    fun accountsV2(): Boolean = v2Available ?: runBlocking { accounts.available() }.also { v2Available = it }
+
+    fun checkName(name: String): NameStatus = v2 { accounts.checkName(name) }
+
+    /**
+     * Signs in with OPAQUE: the password never leaves the device, and no emailed code is needed. False when the name
+     * is an outside email with no version 2 account: use the emailed-code sign-in ([requestLoginCode]).
+     */
+    fun signInV2(name: String, password: String): Boolean = when (val r = v2 { accounts.signIn(name, password) }) {
+        is SignInResult.Success -> { adopt(r.signedIn); true }
+        is SignInResult.Failed -> if (r.legacy) false else throw CloudException("invalid_credentials", "Wrong username or password.")
+        // Cloud never asks Authenticator for a two-step code: the codes may live in this app
+        is SignInResult.TwoFactorRequired -> throw CloudException("server_error", "VaultSpec Cloud asked for a code this app can't give.")
+    }
+
+    /** A version 2 account: signs in and returns its recovery key, to show once. */
+    fun createAccount(name: String, domain: String, password: String): String {
+        val made = v2 { accounts.signUp(name, domain, password) }
+        adopt(made.signedIn)
+        return made.recoveryKey
+    }
+
+    /**
+     * After the emailed-code sign-in of a version 1 account: moves it to version 2 with the password just checked.
+     * Returns its new recovery key, to show once, or null when Cloud doesn't have version 2 on.
+     */
+    fun upgradeIfAvailable(password: String): String? {
+        if (!accountsV2()) return null
+        val session = AccountSession(prefs.cloudAccessToken ?: return null, prefs.cloudRefreshToken ?: return null)
+        val up = v2 { accounts.upgrade(session, password) }
+        prefs.cloudAccountV2 = true
+        up.account.mainAddress?.let { prefs.cloudEmail = it }
+        return up.recoveryKey
+    }
+
+    /** Forgot the password (version 2): the recovery key. With a confirmed recovery address the first call emails a code. */
+    fun startRecovery(name: String, recoveryKey: String, code: String?): RecoveryStart = v2 { accounts.startRecovery(name, recoveryKey, code) }
+
+    /** A new password after [startRecovery]. Every device is signed out; this one comes back signed in. */
+    fun finishRecovery(verified: RecoveryStart.Verified, newPassword: String) {
+        adopt(v2 { accounts.finishRecovery(verified, newPassword) })
+    }
+
+    private fun adopt(signedIn: SignedIn) {
+        prefs.cloudEmail = signedIn.account.mainAddress ?: signedIn.account.username
+        prefs.cloudAccessToken = signedIn.session.accessToken
+        prefs.cloudRefreshToken = signedIn.session.refreshToken
+        prefs.cloudAccountV2 = true
+    }
+
+    /** Runs an account library call (blocking, like the rest of this client) with this client's errors. */
+    private fun <T> v2(block: suspend () -> T): T = try {
+        runBlocking { block() }
+    } catch (e: AccountServerException) {
+        throw CloudException(e.code, e.message ?: "VaultSpec Cloud returned an error.")
+    } catch (e: me.vaultspec.account.AccountOfflineException) {
+        throw CloudException("network", "Can't reach VaultSpec Cloud. Check your connection and try again.")
+    } catch (e: AccountException.WrongPassword) {
+        throw CloudException("invalid_credentials", "Incorrect account password.")
+    } catch (e: AccountException.BadRecoveryKey) {
+        throw CloudException("recovery_key_invalid", "That isn't a recovery key. Check it and try again.")
+    } catch (e: AccountException.WrongKey) {
+        throw CloudException("recovery_failed", "That recovery key doesn't match this account.")
     }
 
     // ── Backups ──
@@ -198,6 +286,7 @@ class CloudApi @Inject constructor(
     // ── Transport ──
 
     private fun clearSession() {
+        prefs.cloudAccountV2 = false
         prefs.cloudEmail = null
         prefs.cloudAccessToken = null
         prefs.cloudRefreshToken = null
