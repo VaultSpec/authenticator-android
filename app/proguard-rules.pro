@@ -12,3 +12,9 @@
 # Only Bouncy Castle's SCrypt is used, called directly, so the rest of it can be shrunk away
 -dontwarn org.bouncycastle.**
 -dontwarn sun.misc.**
+
+# VaultSpec account library: JNA and the generated bindings are reached by reflection
+-keep class com.sun.jna.** { *; }
+-keep class * implements com.sun.jna.** { *; }
+-keep class me.vaultspec.account.** { *; }
+-dontwarn java.awt.**
