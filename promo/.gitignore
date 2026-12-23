@@ -22,3 +22,4 @@ __pycache__/
 # Store review notes: they describe the review account, so they stay local
 app-review/reply.md
 play-pass/listing.md
+app-store-pass/listing.md
