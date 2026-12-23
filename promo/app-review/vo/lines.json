@@ -1,0 +1,74 @@
+[
+ {
+  "step": "launch",
+  "text": "This is VaultSpec Pass, an end-to-end encrypted password manager. We open the app and sign in with the review account.",
+  "file": "00_launch_48278f8999.mp3",
+  "seconds": 6.73
+ },
+ {
+  "step": "code",
+  "text": "VaultSpec emails a six-digit code to confirm it's you. We enter it to finish signing in.",
+  "file": "01_code_41132fbe2c.mp3",
+  "seconds": 5.11
+ },
+ {
+  "step": "vault",
+  "text": "The vault opens. Items are encrypted on this iPhone before they sync.",
+  "file": "02_vault_1f66454cfb.mp3",
+  "seconds": 3.81
+ },
+ {
+  "step": "login",
+  "text": "Now we add a login. Typing a name suggests known websites, and the generator creates a strong password.",
+  "file": "03_login_cea8d12eaf.mp3",
+  "seconds": 5.53
+ },
+ {
+  "step": "faceid",
+  "text": "AutoFill unlocks the vault with Face ID. When it's off, Pass explains where to turn it on, in Settings.",
+  "file": "04_faceid_3ac4a615e6.mp3",
+  "seconds": 5.94
+ },
+ {
+  "step": "autofill",
+  "text": "Back in Safari, Pass offers the saved login above the keyboard. One Face ID check, and it fills the username and password.",
+  "file": "05_autofill_bce2d6d615.mp3",
+  "seconds": 7.89
+ },
+ {
+  "step": "card",
+  "text": "Pass stores cards too. The card's network and bank logos are shown automatically.",
+  "file": "06_card_8a97b510b8.mp3",
+  "seconds": 4.55
+ },
+ {
+  "step": "codes",
+  "text": "The Codes tab shows two-factor codes for accounts that use them.",
+  "file": "07_codes_9201727524.mp3",
+  "seconds": 3.85
+ },
+ {
+  "step": "generator",
+  "text": "The Generator creates strong passwords, usernames and PINs.",
+  "file": "08_generator_1993f31e46.mp3",
+  "seconds": 3.3
+ },
+ {
+  "step": "delete",
+  "text": "To delete the account, open Settings and tap Delete Account. This opens the VaultSpec account deletion page.",
+  "file": "09_delete_cd0ba0f790.mp3",
+  "seconds": 5.57
+ },
+ {
+  "step": "confirm",
+  "text": "We enter the account's email, and VaultSpec emails a link. Opening it and confirming deletes the account and all of its data.",
+  "file": "10_confirm_29daf9a023.mp3",
+  "seconds": 7.71
+ },
+ {
+  "step": "end",
+  "text": "Signing out returns the app to its start screen. That's VaultSpec Pass.",
+  "file": "11_end_6236015939.mp3",
+  "seconds": 3.81
+ }
+]

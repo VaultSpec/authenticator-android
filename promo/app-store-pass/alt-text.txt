@@ -1,0 +1,9 @@
+iphone/01-home.png: Password manager: Every login, one private vault
+iphone/02-item.png: Passwords · Passkeys · 2FA: All it takes to sign in, in one place
+iphone/03-codes.png: 2FA authenticator: Two-factor codes, built right in
+iphone/04-generator.png: Password generator: Strong passwords in a single tap
+iphone/05-new.png: Cards · Notes · SSH keys: More than passwords
+ipad/01-item.png: Password manager: Your whole vault, at full size
+ipad/02-home.png: Vaults and sharing: Personal, work and family vaults
+ipad/03-codes.png: 2FA authenticator: Two-factor codes, built right in
+ipad/04-generator.png: Password generator: Strong passwords in a single tap

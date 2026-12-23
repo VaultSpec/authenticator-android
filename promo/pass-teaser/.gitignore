@@ -1,0 +1,5 @@
+node_modules/
+out/
+public/clips/
+public/vo/*.mp3
+public/brand/*.mp3

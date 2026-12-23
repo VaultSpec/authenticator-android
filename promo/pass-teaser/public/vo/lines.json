@@ -1,0 +1,380 @@
+{
+ "open": {
+  "file": "vo/open_2121303f5f.mp3",
+  "text": "Your passwords. Your passkeys. Your two-factor codes.",
+  "duration": 3.669,
+  "words": [
+   {
+    "w": "Your",
+    "start": 0.0,
+    "end": 0.197
+   },
+   {
+    "w": "passwords.",
+    "start": 0.244,
+    "end": 0.859
+   },
+   {
+    "w": "Your",
+    "start": 1.068,
+    "end": 1.231
+   },
+   {
+    "w": "passkeys.",
+    "start": 1.289,
+    "end": 1.974
+   },
+   {
+    "w": "Your",
+    "start": 2.125,
+    "end": 2.299
+   },
+   {
+    "w": "two-factor",
+    "start": 2.357,
+    "end": 2.926
+   },
+   {
+    "w": "codes.",
+    "start": 2.984,
+    "end": 3.669
+   }
+  ]
+ },
+ "vault": {
+  "file": "vo/vault_44e7f95ea9.mp3",
+  "text": "One vault, sealed on your device before anything leaves it.",
+  "duration": 2.833,
+  "words": [
+   {
+    "w": "One",
+    "start": 0.0,
+    "end": 0.186
+   },
+   {
+    "w": "vault,",
+    "start": 0.232,
+    "end": 0.511
+   },
+   {
+    "w": "sealed",
+    "start": 0.546,
+    "end": 0.824
+   },
+   {
+    "w": "on",
+    "start": 0.859,
+    "end": 0.917
+   },
+   {
+    "w": "your",
+    "start": 0.952,
+    "end": 1.045
+   },
+   {
+    "w": "device",
+    "start": 1.091,
+    "end": 1.44
+   },
+   {
+    "w": "before",
+    "start": 1.474,
+    "end": 1.718
+   },
+   {
+    "w": "anything",
+    "start": 1.753,
+    "end": 2.067
+   },
+   {
+    "w": "leaves",
+    "start": 2.125,
+    "end": 2.345
+   },
+   {
+    "w": "it.",
+    "start": 2.392,
+    "end": 2.833
+   }
+  ]
+ },
+ "name": {
+  "file": "vo/name_9840f8a6e7.mp3",
+  "text": "This is VaultSpec Pass.",
+  "duration": 1.625,
+  "words": [
+   {
+    "w": "This",
+    "start": 0.0,
+    "end": 0.209
+   },
+   {
+    "w": "is",
+    "start": 0.267,
+    "end": 0.337
+   },
+   {
+    "w": "VaultSpec",
+    "start": 0.406,
+    "end": 0.848
+   },
+   {
+    "w": "Pass.",
+    "start": 0.906,
+    "end": 1.625
+   }
+  ]
+ },
+ "phones": {
+  "file": "vo/phones_4f1d0fbd4a.mp3",
+  "text": "Built for iPhone. And for Android.",
+  "duration": 2.276,
+  "words": [
+   {
+    "w": "Built",
+    "start": 0.0,
+    "end": 0.255
+   },
+   {
+    "w": "for",
+    "start": 0.29,
+    "end": 0.395
+   },
+   {
+    "w": "iPhone.",
+    "start": 0.453,
+    "end": 0.859
+   },
+   {
+    "w": "And",
+    "start": 1.068,
+    "end": 1.219
+   },
+   {
+    "w": "for",
+    "start": 1.277,
+    "end": 1.393
+   },
+   {
+    "w": "Android.",
+    "start": 1.474,
+    "end": 2.276
+   }
+  ]
+ },
+ "codes": {
+  "file": "vo/codes_f42c7a744b.mp3",
+  "text": "One-time codes, right next to your logins.",
+  "duration": 2.415,
+  "words": [
+   {
+    "w": "One-time",
+    "start": 0.0,
+    "end": 0.488
+   },
+   {
+    "w": "codes,",
+    "start": 0.534,
+    "end": 0.871
+   },
+   {
+    "w": "right",
+    "start": 0.94,
+    "end": 1.138
+   },
+   {
+    "w": "next",
+    "start": 1.184,
+    "end": 1.358
+   },
+   {
+    "w": "to",
+    "start": 1.382,
+    "end": 1.428
+   },
+   {
+    "w": "your",
+    "start": 1.474,
+    "end": 1.579
+   },
+   {
+    "w": "logins.",
+    "start": 1.625,
+    "end": 2.415
+   }
+  ]
+ },
+ "gen": {
+  "file": "vo/gen_f20376d77d.mp3",
+  "text": "Strong passwords, in a tap.",
+  "duration": 1.95,
+  "words": [
+   {
+    "w": "Strong",
+    "start": 0.0,
+    "end": 0.395
+   },
+   {
+    "w": "passwords,",
+    "start": 0.464,
+    "end": 1.08
+   },
+   {
+    "w": "in",
+    "start": 1.115,
+    "end": 1.207
+   },
+   {
+    "w": "a",
+    "start": 1.254,
+    "end": 1.289
+   },
+   {
+    "w": "tap.",
+    "start": 1.335,
+    "end": 1.95
+   }
+  ]
+ },
+ "dark": {
+  "file": "vo/dark_40974acd15.mp3",
+  "text": "Light or dark, it feels at home.",
+  "duration": 2.136,
+  "words": [
+   {
+    "w": "Light",
+    "start": 0.0,
+    "end": 0.302
+   },
+   {
+    "w": "or",
+    "start": 0.36,
+    "end": 0.464
+   },
+   {
+    "w": "dark,",
+    "start": 0.522,
+    "end": 0.929
+   },
+   {
+    "w": "it",
+    "start": 0.998,
+    "end": 1.126
+   },
+   {
+    "w": "feels",
+    "start": 1.173,
+    "end": 1.416
+   },
+   {
+    "w": "at",
+    "start": 1.463,
+    "end": 1.521
+   },
+   {
+    "w": "home.",
+    "start": 1.567,
+    "end": 2.136
+   }
+  ]
+ },
+ "crypto": {
+  "file": "vo/crypto_a8d4b75bea.mp3",
+  "text": "Post-quantum encryption. Zero knowledge. Only you can read it.",
+  "duration": 3.622,
+  "words": [
+   {
+    "w": "Post-quantum",
+    "start": 0.0,
+    "end": 0.685
+   },
+   {
+    "w": "encryption.",
+    "start": 0.731,
+    "end": 1.324
+   },
+   {
+    "w": "Zero",
+    "start": 1.498,
+    "end": 1.776
+   },
+   {
+    "w": "knowledge.",
+    "start": 1.823,
+    "end": 2.252
+   },
+   {
+    "w": "Only",
+    "start": 2.403,
+    "end": 2.624
+   },
+   {
+    "w": "you",
+    "start": 2.67,
+    "end": 2.74
+   },
+   {
+    "w": "can",
+    "start": 2.786,
+    "end": 2.891
+   },
+   {
+    "w": "read",
+    "start": 2.949,
+    "end": 3.123
+   },
+   {
+    "w": "it.",
+    "start": 3.158,
+    "end": 3.622
+   }
+  ]
+ },
+ "outro": {
+  "file": "vo/outro_04c22ab99b.mp3",
+  "text": "VaultSpec Pass, for iOS and Android. Coming soon.",
+  "duration": 3.251,
+  "words": [
+   {
+    "w": "VaultSpec",
+    "start": 0.0,
+    "end": 0.511
+   },
+   {
+    "w": "Pass,",
+    "start": 0.58,
+    "end": 0.952
+   },
+   {
+    "w": "for",
+    "start": 0.987,
+    "end": 1.091
+   },
+   {
+    "w": "iOS",
+    "start": 1.149,
+    "end": 1.533
+   },
+   {
+    "w": "and",
+    "start": 1.591,
+    "end": 1.672
+   },
+   {
+    "w": "Android.",
+    "start": 1.718,
+    "end": 2.159
+   },
+   {
+    "w": "Coming",
+    "start": 2.334,
+    "end": 2.601
+   },
+   {
+    "w": "soon.",
+    "start": 2.647,
+    "end": 3.251
+   }
+  ]
+ }
+}

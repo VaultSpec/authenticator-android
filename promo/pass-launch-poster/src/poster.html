@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>VaultSpec launch poster</title>
+<style>
+@font-face { font-family: "Schibsted Grotesk"; src: url("a/schibsted-grotesk-latin.woff2") format("woff2"); font-weight: 400 900; }
+:root { --navy: #0e1a2b; --on-navy: #eef2f7; --muted: #a9b8cc; --faint: #8597b1; --line: rgba(169,190,225,.32);
+  --ember: #d83a16; --iris: linear-gradient(90deg, #4f7bff 0%, #8a6bff 40%, #ff3d86 75%, #ff6a45 100%); }
+* { box-sizing: border-box; margin: 0; }
+html, body { width: var(--w); height: var(--h); }
+body { background: var(--navy); color: var(--on-navy); font-family: "Schibsted Grotesk", sans-serif; overflow: hidden; }
+.poster { position: relative; isolation: isolate; width: 100%; height: 100%; padding: var(--pad); display: flex; flex-direction: column; }
+.art { position: absolute; z-index: -2; width: var(--art); aspect-ratio: 1; right: var(--art-r); top: var(--art-t); translate: 0 -50%; }
+.art img { width: 100%; }
+.poster::before { content: ""; position: absolute; z-index: -1; inset: 0; background: var(--veil); }
+.brand { display: flex; align-items: center; gap: .45em; font-size: var(--brand); font-weight: 700; letter-spacing: -0.01em; }
+.brand img { width: 1.5em; height: 1.5em; }
+.main { margin-top: auto; margin-bottom: auto; }
+.date { display: inline-flex; align-items: center; gap: .6em; padding: .3em .9em .3em .3em; border-radius: 999px; border: 1.5px solid var(--line); color: var(--muted); font-size: var(--note); }
+.date b { padding: .2em .7em; border-radius: 999px; background: var(--ember); color: #fff; font-weight: 700; letter-spacing: .02em; }
+.lb { display: var(--lb, none); }
+h1 { margin-top: .42em; font-size: var(--h1); line-height: .98; font-weight: 700; letter-spacing: -0.038em; }
+.iris { position: relative; white-space: nowrap; }
+.iris::after { content: ""; position: absolute; left: 0; right: .06em; bottom: -.12em; height: .2em; background: var(--iris);
+  -webkit-mask: url("a/wave.svg") repeat-x left center / 1.6em 100%; mask: url("a/wave.svg") repeat-x left center / 1.6em 100%; }
+.lede { margin-top: 1.5em; max-width: var(--lede-w); font-size: var(--lede); line-height: 1.5; color: var(--muted); }
+.nb { white-space: nowrap; }
+.lede strong { color: var(--on-navy); font-weight: 600; }
+.platforms { display: flex; flex-wrap: wrap; gap: .5em; margin-top: 1.8em; max-width: var(--plat-w); font-size: var(--chip); }
+.platforms span { padding: .38em .85em; border-radius: 999px; border: 1.5px solid var(--line); background: rgba(14,26,43,.55); color: var(--on-navy); font-weight: 500; }
+.foot { display: flex; align-items: flex-end; justify-content: var(--foot-j, space-between); gap: var(--foot-gap, 1em); }
+.foot .url { font-size: var(--url); font-weight: 700; letter-spacing: -0.01em; }
+.foot .sub { font-size: var(--note); color: var(--faint); text-align: var(--sub-align, right); line-height: 1.4; }
+.micro { height: 8px; margin-top: var(--micro-gap); background: url("a/micro-dark.svg") repeat-x left center; opacity: .9; }
+/* Centred poster (portrait) */
+.kicker, .when, .poster-h1 { display: none; }
+.kicker { font-size: var(--kicker); font-weight: 600; letter-spacing: .32em; text-transform: uppercase; color: #9db8ff; }
+.when { margin-top: .42em; font-size: var(--when); line-height: 1; font-weight: 700; letter-spacing: -0.035em; }
+.foot .sub i { display: none; }
+.center .poster { align-items: center; text-align: center; }
+.center .art { right: auto; left: 50%; translate: -50% -50%; }
+.center .poster::before { background: radial-gradient(closest-side at 50% 47%, rgba(14,26,43,.9) 0%, rgba(14,26,43,.74) 55%, rgba(14,26,43,.2) 100%), linear-gradient(180deg, rgba(14,26,43,0) 70%, #0e1a2b 92%); }
+.center .main { display: flex; flex-direction: column; align-items: center; }
+.center .split, .center .date { display: none; }
+.center .kicker, .center .when { display: block; }
+.center .poster-h1 { display: block; margin-top: .22em; }
+.center .lede { margin-left: auto; margin-right: auto; }
+.center .platforms { justify-content: center; margin-left: auto; margin-right: auto; }
+.center .foot { flex-direction: column; align-items: center; gap: .3em; }
+.center .foot .sub { text-align: center; }
+.center .foot .sub br { display: none; }
+.center .foot .sub i { display: inline; font-style: normal; padding: 0 .55em; opacity: .6; }
+.center .micro { width: 100%; }
+.center .brand span { display: none; }
+.center .brand img { width: 2.6em; height: 2.6em; }
+.m-lede, .m-start, .m-plat { display: none; }
+.center .lede, .center .platforms, .center .foot .sub, .center .micro { display: none; }
+.center .m-lede { display: block; text-wrap: balance; margin-top: 1.1em; max-width: var(--m-lede-w); font-size: var(--m-lede); line-height: 1.25; font-weight: 500; color: var(--on-navy); }
+.center .m-start { display: inline-flex; align-items: center; gap: .55em; margin-top: 1.25em; padding: .32em .9em .32em .32em; border-radius: 999px; border: 2px solid var(--line); background: rgba(14,26,43,.6); font-size: var(--m-start); font-weight: 600; }
+.center .m-start b { padding: .2em .7em; border-radius: 999px; background: var(--ember); color: #fff; font-weight: 700; }
+.center .m-plat { display: block; margin-top: 1.1em; font-size: var(--m-plat); color: var(--muted); font-weight: 500; letter-spacing: .01em; }
+.center .foot .url { font-size: var(--url); }
+</style>
+<body>
+<div class="poster">
+  <div class="art"><img src="a/rosette.svg" alt=""></div>
+  <div class="brand"><img src="a/logo.svg" alt=""><span>VaultSpec</span></div>
+  <div class="main">
+    <span class="date"><b>11 February 2027</b>Launch day</span>
+    <span class="kicker">Launching</span>
+    <h1 class="split">VaultSpec <br class="lb">launches <span class="iris">11&nbsp;February.</span></h1>
+    <h1 class="poster-h1">VaultSpec</h1>
+    <div class="when"><span class="iris">11 February 2027</span></div>
+    <p class="lede">Private apps for you and your whole team, <strong>encrypted on your device with <span class="nb">post-quantum</span> cryptography</strong>. Starting with Pass, for passwords, passkeys, <span class="nb">two-factor</span> codes and SSH keys. More apps to follow.</p>
+    <p class="m-lede">Private apps for you and your team, encrypted on your device.</p>
+    <span class="m-start"><b>Starting with</b>VaultSpec Pass</span>
+    <p class="m-plat">Web · iPhone · Android · Mac · Windows · Linux</p>
+    <div class="platforms"><span>Web</span><span>iPhone</span><span>Android</span><span>Mac</span><span>Windows</span><span>Linux</span><span>Browser extension</span></div>
+  </div>
+  <div class="foot"><div class="url">vaultspec.me</div><div class="sub">Personal and Business<br><i>·</i>Every line of the apps is public</div></div>
+  <div class="micro"></div>
+</div>
+<script>
+const f = { portrait:  {center:1,w:1080,h:1350,pad:'120px 60px 112px',art:'1300px','art-r':'0','art-t':'46%',brand:'40px',note:'24px',kicker:'32px',h1:'200px',when:'104px','m-lede':'48px','m-lede-w':'21ch','m-start':'32px','m-plat':'29px',lede:'31px','lede-w':'30ch',chip:'24px','plat-w':'760px',url:'60px','micro-gap':'0',veil:'linear-gradient(90deg,#0e1a2b 0%,rgba(14,26,43,.94) 52%,rgba(14,26,43,.45) 78%,rgba(14,26,43,.1) 100%)'},
+  story:     {center:1,w:1080,h:1920,pad:'280px 60px 380px',art:'1500px','art-r':'0','art-t':'46%',brand:'44px',note:'29px',kicker:'34px',h1:'210px',when:'108px','m-lede':'54px','m-lede-w':'20ch','m-start':'34px','m-plat':'30px',lede:'40px','lede-w':'23ch',chip:'30px','plat-w':'900px',url:'64px','micro-gap':'0'},
+  landscape: {w:1600,h:900,pad:'64px 88px 48px',lb:'block','foot-j':'flex-start','foot-gap':'56px','sub-align':'left',art:'1040px','art-r':'-330px','art-t':'50%',brand:'28px',note:'21px',h1:'100px',lede:'26px','lede-w':'34ch',chip:'20px','plat-w':'820px',url:'34px','micro-gap':'22px',veil:'linear-gradient(90deg,#0e1a2b 0%,rgba(14,26,43,.95) 50%,rgba(14,26,43,.55) 70%,rgba(14,26,43,.05) 90%)'} }[location.hash.slice(1) || 'portrait'];
+if (f.center) document.documentElement.classList.add('center');
+for (const [k, v] of Object.entries(f)) document.documentElement.style.setProperty('--' + k, typeof v === 'number' ? v + 'px' : v);
+</script>

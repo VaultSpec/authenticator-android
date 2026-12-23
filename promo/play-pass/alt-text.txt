@@ -1,0 +1,31 @@
+01-every-login-one-private-vault.png
+  caption: VaultSpec Pass: Every login, one private vault
+  alt (93): VaultSpec Pass vault with favourite logins and their one-time codes, ready to copy with a tap
+
+02-sign-in-straight-from-your-keyboard.png
+  caption: AutoFill: Sign in straight from your keyboard
+  alt (80): A website sign-in form with a VaultSpec Pass suggestion shown above the keyboard
+
+03-all-it-takes-to-sign-in-in-one-place.png
+  caption: Passwords, passkeys, 2FA: All it takes to sign in, in one place
+  alt (93): A login with username, hidden password, a live one-time code, the website and a saved passkey
+
+04-your-2fa-codes-built-right-in.png
+  caption: Two-factor codes: Your 2FA codes, built right in
+  alt (91): One-time codes for five accounts with countdown rings, no separate authenticator app needed
+
+05-strong-passwords-in-a-single-tap.png
+  caption: Generator: Strong passwords in a single tap
+  alt (91): Password generator showing a strong 20-character password with length and character options
+
+06-locked-on-your-phone-before-it-syncs.png
+  caption: Post-quantum encryption: Locked on your phone before it syncs
+  alt (86): Encryption settings: AES-256-GCM, X-Wing and ML-DSA-65, with the vault key fingerprint
+
+07-cards-ids-notes-keys-and-more.png
+  caption: More than passwords: Cards, IDs, notes, keys and more
+  alt (97): New item menu with logins, passwords, secure notes, codes, API keys, cards, bank accounts and IDs
+
+08-easy-on-the-eyes-day-or-night.png
+  caption: Light or dark: Easy on the eyes, day or night
+  alt (42): The VaultSpec Pass vault in the dark theme
