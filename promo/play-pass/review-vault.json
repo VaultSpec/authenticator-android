@@ -1,0 +1,211 @@
+{
+ "format": "vaultspec-pass-export",
+ "version": 1,
+ "exported_at": "2026-12-10T09:03:08.272406Z",
+ "vaults": [
+  {
+   "name": "Personal",
+   "icon": "personal",
+   "items": [
+    {
+     "type": "login",
+     "title": "GitHub",
+     "username": "demo-user",
+     "password": "gh-Demo#2026-Vault",
+     "urls": [
+      "https://github.com"
+     ],
+     "favorite": true,
+     "totp": "otpauth://totp/GitHub:demo-user?secret=JBSWY3DPEHPK3PXP&issuer=GitHub",
+     "notes": "Recovery codes are in the attached file."
+    },
+    {
+     "type": "login",
+     "title": "Google",
+     "username": "demo.user@vaultspec.dev",
+     "password": "Mail!Demo-99-Spec",
+     "urls": [
+      "https://accounts.google.com"
+     ],
+     "favorite": true,
+     "totp": "otpauth://totp/Google:demo?secret=KRSXG5CTMVRXEZLU&issuer=Google"
+    },
+    {
+     "type": "login",
+     "title": "Netflix",
+     "username": "demo.user@vaultspec.dev",
+     "password": "Pop-corn-42-night",
+     "urls": [
+      "https://netflix.com"
+     ],
+     "favorite": false
+    },
+    {
+     "type": "login",
+     "title": "Spotify",
+     "username": "demo.user@vaultspec.dev",
+     "password": "Lo-fi-beats-2026",
+     "urls": [
+      "https://spotify.com"
+     ],
+     "favorite": false
+    },
+    {
+     "type": "login",
+     "title": "Amazon",
+     "username": "demo.user@vaultspec.dev",
+     "password": "Prime-Day-Demo-7",
+     "urls": [
+      "https://amazon.com"
+     ],
+     "favorite": false
+    },
+    {
+     "type": "login",
+     "title": "Apple ID",
+     "username": "demo.user@vaultspec.dev",
+     "password": "Orchard-Demo-31",
+     "urls": [
+      "https://apple.com"
+     ],
+     "favorite": false
+    },
+    {
+     "type": "card",
+     "title": "Visa Signature",
+     "cardholder": "Demo User",
+     "number": "4242424242424242",
+     "expiry": "08/29",
+     "cvv": "123",
+     "favorite": false
+    },
+    {
+     "type": "wifi",
+     "title": "Home Wi-Fi",
+     "ssid": "HomeNet-5G",
+     "password": "welcome-home-2026",
+     "security": "WPA3",
+     "favorite": false
+    },
+    {
+     "type": "note",
+     "title": "Travel checklist",
+     "notes": "Passport\nCharger\nHeadphones\nTravel adapter",
+     "favorite": false
+    },
+    {
+     "type": "identity",
+     "title": "Me",
+     "full_name": "Demo User",
+     "email": "demo.user@vaultspec.dev",
+     "phone": "+1 555 0100",
+     "favorite": false
+    },
+    {
+     "type": "one_time_code",
+     "title": "Discord",
+     "issuer": "Discord",
+     "username": "demo#2026",
+     "totp": "otpauth://totp/Discord:demo?secret=MFRGGZDFMZTWQ2LK&issuer=Discord",
+     "favorite": false
+    }
+   ]
+  },
+  {
+   "name": "Work",
+   "icon": "work",
+   "items": [
+    {
+     "type": "login",
+     "title": "Slack",
+     "username": "demo@acme.dev",
+     "password": "Ship-it-Friday-9",
+     "urls": [
+      "https://acme.slack.com"
+     ],
+     "favorite": true,
+     "totp": "otpauth://totp/Slack:demo?secret=GEZDGNBVGY3TQOJQ&issuer=Slack"
+    },
+    {
+     "type": "login",
+     "title": "AWS Console",
+     "username": "demo-admin",
+     "password": "Cloud-Demo-Root-1",
+     "urls": [
+      "https://aws.amazon.com"
+     ],
+     "totp": "otpauth://totp/AWS:demo-admin?secret=ONSWG4TFOQ2DCMZU&issuer=AWS",
+     "favorite": false
+    },
+    {
+     "type": "login",
+     "title": "Figma",
+     "username": "demo@acme.dev",
+     "password": "Frames-and-Vectors",
+     "urls": [
+      "https://figma.com"
+     ],
+     "favorite": false
+    },
+    {
+     "type": "server",
+     "title": "Staging server",
+     "url": "https://staging.acme.dev",
+     "username": "deploy",
+     "password": "stg-Demo-7788",
+     "favorite": false
+    },
+    {
+     "type": "api_credential",
+     "title": "Stripe test key",
+     "credential": "sk_test_DEMO1234567890",
+     "key_type": "secret",
+     "hostname": "api.stripe.com",
+     "favorite": false
+    },
+    {
+     "type": "database",
+     "title": "Postgres",
+     "db_type": "postgres",
+     "hostname": "db.acme.dev",
+     "port": "5432",
+     "database": "app",
+     "username": "app",
+     "password": "dev-db-pass",
+     "favorite": false
+    },
+    {
+     "type": "ssh_key",
+     "title": "Build box",
+     "key_type": "ed25519",
+     "public_key": "ssh-ed25519 AAAADEMO demo@acme",
+     "passphrase": "demo",
+     "favorite": false
+    }
+   ]
+  },
+  {
+   "name": "Family",
+   "icon": "family",
+   "items": [
+    {
+     "type": "login",
+     "title": "Disney+",
+     "username": "family@vaultspec.dev",
+     "password": "Mickey-Demo-2026",
+     "urls": [
+      "https://disneyplus.com"
+     ],
+     "favorite": false
+    },
+    {
+     "type": "bank_account",
+     "title": "Joint savings",
+     "bank_name": "Demo Bank",
+     "account_number": "000123456789",
+     "favorite": false
+    }
+   ]
+  }
+ ]
+}

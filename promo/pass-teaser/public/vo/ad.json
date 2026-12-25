@@ -1,0 +1,827 @@
+{
+ "meet": {
+  "file": "vo/ad_meet_ca82e64d61.mp3",
+  "text": "Meet Maya. She looks after a team of twelve.",
+  "duration": 2.415,
+  "words": [
+   {
+    "w": "Meet",
+    "start": 0.0,
+    "end": 0.221
+   },
+   {
+    "w": "Maya.",
+    "start": 0.279,
+    "end": 0.65
+   },
+   {
+    "w": "She",
+    "start": 0.708,
+    "end": 0.836
+   },
+   {
+    "w": "looks",
+    "start": 0.882,
+    "end": 1.068
+   },
+   {
+    "w": "after",
+    "start": 1.103,
+    "end": 1.3
+   },
+   {
+    "w": "a",
+    "start": 1.347,
+    "end": 1.37
+   },
+   {
+    "w": "team",
+    "start": 1.416,
+    "end": 1.579
+   },
+   {
+    "w": "of",
+    "start": 1.625,
+    "end": 1.683
+   },
+   {
+    "w": "twelve.",
+    "start": 1.73,
+    "end": 2.415
+   }
+  ]
+ },
+ "sheet": {
+  "file": "vo/ad_sheet_67cfae7120.mp3",
+  "text": "Their passwords live in a spreadsheet.",
+  "duration": 2.09,
+  "words": [
+   {
+    "w": "Their",
+    "start": 0.0,
+    "end": 0.221
+   },
+   {
+    "w": "passwords",
+    "start": 0.279,
+    "end": 0.801
+   },
+   {
+    "w": "live",
+    "start": 0.848,
+    "end": 0.998
+   },
+   {
+    "w": "in",
+    "start": 1.022,
+    "end": 1.068
+   },
+   {
+    "w": "a",
+    "start": 1.103,
+    "end": 1.126
+   },
+   {
+    "w": "spreadsheet.",
+    "start": 1.173,
+    "end": 2.09
+   }
+  ]
+ },
+ "chat": {
+  "file": "vo/ad_chat_009b7d7f16.mp3",
+  "text": "They get pasted into chats.",
+  "duration": 1.765,
+  "words": [
+   {
+    "w": "They",
+    "start": 0.0,
+    "end": 0.186
+   },
+   {
+    "w": "get",
+    "start": 0.232,
+    "end": 0.36
+   },
+   {
+    "w": "pasted",
+    "start": 0.418,
+    "end": 0.813
+   },
+   {
+    "w": "into",
+    "start": 0.848,
+    "end": 0.998
+   },
+   {
+    "w": "chats.",
+    "start": 1.068,
+    "end": 1.765
+   }
+  ]
+ },
+ "bank": {
+  "file": "vo/ad_bank_1d2ab5cfaa.mp3",
+  "text": "The new designer can open the company bank account.",
+  "duration": 2.647,
+  "words": [
+   {
+    "w": "The",
+    "start": 0.0,
+    "end": 0.151
+   },
+   {
+    "w": "new",
+    "start": 0.209,
+    "end": 0.325
+   },
+   {
+    "w": "designer",
+    "start": 0.372,
+    "end": 0.801
+   },
+   {
+    "w": "can",
+    "start": 0.859,
+    "end": 0.987
+   },
+   {
+    "w": "open",
+    "start": 1.045,
+    "end": 1.231
+   },
+   {
+    "w": "the",
+    "start": 1.277,
+    "end": 1.347
+   },
+   {
+    "w": "company",
+    "start": 1.382,
+    "end": 1.695
+   },
+   {
+    "w": "bank",
+    "start": 1.753,
+    "end": 1.95
+   },
+   {
+    "w": "account.",
+    "start": 1.985,
+    "end": 2.647
+   }
+  ]
+ },
+ "left": {
+  "file": "vo/ad_left_83719661aa.mp3",
+  "text": "And Sam, who left in June, still has every password.",
+  "duration": 2.972,
+  "words": [
+   {
+    "w": "And",
+    "start": 0.0,
+    "end": 0.174
+   },
+   {
+    "w": "Sam,",
+    "start": 0.255,
+    "end": 0.639
+   },
+   {
+    "w": "who",
+    "start": 0.662,
+    "end": 0.755
+   },
+   {
+    "w": "left",
+    "start": 0.801,
+    "end": 0.975
+   },
+   {
+    "w": "in",
+    "start": 1.022,
+    "end": 1.091
+   },
+   {
+    "w": "June,",
+    "start": 1.161,
+    "end": 1.486
+   },
+   {
+    "w": "still",
+    "start": 1.509,
+    "end": 1.695
+   },
+   {
+    "w": "has",
+    "start": 1.753,
+    "end": 1.869
+   },
+   {
+    "w": "every",
+    "start": 1.939,
+    "end": 2.101
+   },
+   {
+    "w": "password.",
+    "start": 2.159,
+    "end": 2.972
+   }
+  ]
+ },
+ "better": {
+  "file": "vo/ad_better_43fbd3f3ce.mp3",
+  "text": "There's a better way.",
+  "duration": 1.393,
+  "words": [
+   {
+    "w": "There's",
+    "start": 0.0,
+    "end": 0.29
+   },
+   {
+    "w": "a",
+    "start": 0.337,
+    "end": 0.372
+   },
+   {
+    "w": "better",
+    "start": 0.453,
+    "end": 0.731
+   },
+   {
+    "w": "way.",
+    "start": 0.789,
+    "end": 1.393
+   }
+  ]
+ },
+ "name": {
+  "file": "vo/ad_name_9840f8a6e7.mp3",
+  "text": "This is VaultSpec Pass.",
+  "duration": 1.486,
+  "words": [
+   {
+    "w": "This",
+    "start": 0.0,
+    "end": 0.197
+   },
+   {
+    "w": "is",
+    "start": 0.244,
+    "end": 0.313
+   },
+   {
+    "w": "VaultSpec",
+    "start": 0.36,
+    "end": 0.766
+   },
+   {
+    "w": "Pass.",
+    "start": 0.824,
+    "end": 1.486
+   }
+  ]
+ },
+ "teams": {
+  "file": "vo/ad_teams_3e36c98c36.mp3",
+  "text": "Give each team its own vault.",
+  "duration": 1.811,
+  "words": [
+   {
+    "w": "Give",
+    "start": 0.0,
+    "end": 0.267
+   },
+   {
+    "w": "each",
+    "start": 0.302,
+    "end": 0.476
+   },
+   {
+    "w": "team",
+    "start": 0.522,
+    "end": 0.755
+   },
+   {
+    "w": "its",
+    "start": 0.813,
+    "end": 0.906
+   },
+   {
+    "w": "own",
+    "start": 0.952,
+    "end": 1.091
+   },
+   {
+    "w": "vault.",
+    "start": 1.161,
+    "end": 1.811
+   }
+  ]
+ },
+ "need": {
+  "file": "vo/ad_need_ca0a1a4ab2.mp3",
+  "text": "People open what they need, and nothing else.",
+  "duration": 2.508,
+  "words": [
+   {
+    "w": "People",
+    "start": 0.0,
+    "end": 0.337
+   },
+   {
+    "w": "open",
+    "start": 0.372,
+    "end": 0.557
+   },
+   {
+    "w": "what",
+    "start": 0.592,
+    "end": 0.697
+   },
+   {
+    "w": "they",
+    "start": 0.72,
+    "end": 0.824
+   },
+   {
+    "w": "need,",
+    "start": 0.882,
+    "end": 1.289
+   },
+   {
+    "w": "and",
+    "start": 1.358,
+    "end": 1.509
+   },
+   {
+    "w": "nothing",
+    "start": 1.579,
+    "end": 1.858
+   },
+   {
+    "w": "else.",
+    "start": 1.916,
+    "end": 2.508
+   }
+  ]
+ },
+ "admin": {
+  "file": "vo/ad_admin_a2d2180a97.mp3",
+  "text": "Set the rules, and see what changed.",
+  "duration": 1.95,
+  "words": [
+   {
+    "w": "Set",
+    "start": 0.0,
+    "end": 0.29
+   },
+   {
+    "w": "the",
+    "start": 0.337,
+    "end": 0.418
+   },
+   {
+    "w": "rules,",
+    "start": 0.476,
+    "end": 0.789
+   },
+   {
+    "w": "and",
+    "start": 0.813,
+    "end": 0.894
+   },
+   {
+    "w": "see",
+    "start": 0.94,
+    "end": 1.057
+   },
+   {
+    "w": "what",
+    "start": 1.091,
+    "end": 1.207
+   },
+   {
+    "w": "changed.",
+    "start": 1.254,
+    "end": 1.95
+   }
+  ]
+ },
+ "leave": {
+  "file": "vo/ad_leave_a77bd0b2a7.mp3",
+  "text": "When someone leaves, their access ends.",
+  "duration": 2.183,
+  "words": [
+   {
+    "w": "When",
+    "start": 0.0,
+    "end": 0.209
+   },
+   {
+    "w": "someone",
+    "start": 0.255,
+    "end": 0.569
+   },
+   {
+    "w": "leaves,",
+    "start": 0.615,
+    "end": 0.929
+   },
+   {
+    "w": "their",
+    "start": 0.952,
+    "end": 1.103
+   },
+   {
+    "w": "access",
+    "start": 1.161,
+    "end": 1.533
+   },
+   {
+    "w": "ends.",
+    "start": 1.591,
+    "end": 2.183
+   }
+  ]
+ },
+ "dev": {
+  "file": "vo/ad_dev_0fd307631c.mp3",
+  "text": "Developers get a built-in SSH agent.",
+  "duration": 2.415,
+  "words": [
+   {
+    "w": "Developers",
+    "start": 0.0,
+    "end": 0.557
+   },
+   {
+    "w": "get",
+    "start": 0.592,
+    "end": 0.708
+   },
+   {
+    "w": "a",
+    "start": 0.743,
+    "end": 0.766
+   },
+   {
+    "w": "built-in",
+    "start": 0.824,
+    "end": 1.196
+   },
+   {
+    "w": "SSH",
+    "start": 1.289,
+    "end": 1.765
+   },
+   {
+    "w": "agent.",
+    "start": 1.811,
+    "end": 2.415
+   }
+  ]
+ },
+ "ask": {
+  "file": "vo/ad_ask_8374ddbfb1.mp3",
+  "text": "Git, GitHub, even AI coding agents. They all have to ask you first.",
+  "duration": 4.226,
+  "words": [
+   {
+    "w": "Git,",
+    "start": 0.0,
+    "end": 0.395
+   },
+   {
+    "w": "GitHub,",
+    "start": 0.464,
+    "end": 1.045
+   },
+   {
+    "w": "even",
+    "start": 1.091,
+    "end": 1.335
+   },
+   {
+    "w": "AI",
+    "start": 1.393,
+    "end": 1.649
+   },
+   {
+    "w": "coding",
+    "start": 1.718,
+    "end": 2.043
+   },
+   {
+    "w": "agents.",
+    "start": 2.113,
+    "end": 2.508
+   },
+   {
+    "w": "They",
+    "start": 2.577,
+    "end": 2.74
+   },
+   {
+    "w": "all",
+    "start": 2.786,
+    "end": 2.926
+   },
+   {
+    "w": "have",
+    "start": 2.972,
+    "end": 3.077
+   },
+   {
+    "w": "to",
+    "start": 3.1,
+    "end": 3.146
+   },
+   {
+    "w": "ask",
+    "start": 3.204,
+    "end": 3.39
+   },
+   {
+    "w": "you",
+    "start": 3.437,
+    "end": 3.518
+   },
+   {
+    "w": "first.",
+    "start": 3.576,
+    "end": 4.226
+   }
+  ]
+ },
+ "home": {
+  "file": "vo/ad_home_00238e3b07.mp3",
+  "text": "And it's there for you at home, too.",
+  "duration": 2.043,
+  "words": [
+   {
+    "w": "And",
+    "start": 0.0,
+    "end": 0.163
+   },
+   {
+    "w": "it's",
+    "start": 0.221,
+    "end": 0.36
+   },
+   {
+    "w": "there",
+    "start": 0.418,
+    "end": 0.65
+   },
+   {
+    "w": "for",
+    "start": 0.708,
+    "end": 0.813
+   },
+   {
+    "w": "you",
+    "start": 0.871,
+    "end": 0.964
+   },
+   {
+    "w": "at",
+    "start": 1.033,
+    "end": 1.115
+   },
+   {
+    "w": "home,",
+    "start": 1.173,
+    "end": 1.416
+   },
+   {
+    "w": "too.",
+    "start": 1.44,
+    "end": 2.043
+   }
+  ]
+ },
+ "items": {
+  "file": "vo/ad_items_be8aa16932.mp3",
+  "text": "Passwords, passkeys, cards, notes and two-factor codes, on every device you own.",
+  "duration": 5.294,
+  "words": [
+   {
+    "w": "Passwords,",
+    "start": 0.0,
+    "end": 0.58
+   },
+   {
+    "w": "passkeys,",
+    "start": 0.615,
+    "end": 1.3
+   },
+   {
+    "w": "cards,",
+    "start": 1.347,
+    "end": 1.811
+   },
+   {
+    "w": "notes",
+    "start": 1.881,
+    "end": 2.206
+   },
+   {
+    "w": "and",
+    "start": 2.334,
+    "end": 2.485
+   },
+   {
+    "w": "two-factor",
+    "start": 2.531,
+    "end": 3.088
+   },
+   {
+    "w": "codes,",
+    "start": 3.146,
+    "end": 3.564
+   },
+   {
+    "w": "on",
+    "start": 3.646,
+    "end": 3.785
+   },
+   {
+    "w": "every",
+    "start": 3.901,
+    "end": 4.168
+   },
+   {
+    "w": "device",
+    "start": 4.226,
+    "end": 4.54
+   },
+   {
+    "w": "you",
+    "start": 4.574,
+    "end": 4.679
+   },
+   {
+    "w": "own.",
+    "start": 4.748,
+    "end": 5.294
+   }
+  ]
+ },
+ "sealed": {
+  "file": "vo/ad_sealed_da614e826d.mp3",
+  "text": "And even we can't read any of it.",
+  "duration": 2.043,
+  "words": [
+   {
+    "w": "And",
+    "start": 0.0,
+    "end": 0.186
+   },
+   {
+    "w": "even",
+    "start": 0.279,
+    "end": 0.534
+   },
+   {
+    "w": "we",
+    "start": 0.592,
+    "end": 0.697
+   },
+   {
+    "w": "can't",
+    "start": 0.755,
+    "end": 1.022
+   },
+   {
+    "w": "read",
+    "start": 1.068,
+    "end": 1.254
+   },
+   {
+    "w": "any",
+    "start": 1.3,
+    "end": 1.451
+   },
+   {
+    "w": "of",
+    "start": 1.498,
+    "end": 1.556
+   },
+   {
+    "w": "it.",
+    "start": 1.614,
+    "end": 2.043
+   }
+  ]
+ },
+ "quantum": {
+  "file": "vo/ad_quantum_a956efeb09.mp3",
+  "text": "It's ready for quantum computers, too.",
+  "duration": 2.368,
+  "words": [
+   {
+    "w": "It's",
+    "start": 0.0,
+    "end": 0.209
+   },
+   {
+    "w": "ready",
+    "start": 0.279,
+    "end": 0.464
+   },
+   {
+    "w": "for",
+    "start": 0.511,
+    "end": 0.615
+   },
+   {
+    "w": "quantum",
+    "start": 0.685,
+    "end": 1.103
+   },
+   {
+    "w": "computers,",
+    "start": 1.173,
+    "end": 1.683
+   },
+   {
+    "w": "too.",
+    "start": 1.718,
+    "end": 2.368
+   }
+  ]
+ },
+ "both": {
+  "file": "vo/ad_both_01925e6b21.mp3",
+  "text": "For your business, and for you.",
+  "duration": 2.554,
+  "words": [
+   {
+    "w": "For",
+    "start": 0.0,
+    "end": 0.209
+   },
+   {
+    "w": "your",
+    "start": 0.29,
+    "end": 0.476
+   },
+   {
+    "w": "business,",
+    "start": 0.557,
+    "end": 1.126
+   },
+   {
+    "w": "and",
+    "start": 1.196,
+    "end": 1.556
+   },
+   {
+    "w": "for",
+    "start": 1.707,
+    "end": 1.858
+   },
+   {
+    "w": "you.",
+    "start": 1.916,
+    "end": 2.554
+   }
+  ]
+ },
+ "date": {
+  "file": "vo/ad_date_870e1d0fc0.mp3",
+  "text": "February eleventh.",
+  "duration": 1.347,
+  "words": [
+   {
+    "w": "February",
+    "start": 0.0,
+    "end": 0.522
+   },
+   {
+    "w": "eleventh.",
+    "start": 0.569,
+    "end": 1.347
+   }
+  ]
+ },
+ "bye": {
+  "file": "vo/ad_bye_3676da5f03.mp3",
+  "text": "VaultSpec Pass.",
+  "duration": 1.347,
+  "words": [
+   {
+    "w": "VaultSpec",
+    "start": 0.0,
+    "end": 0.557
+   },
+   {
+    "w": "Pass.",
+    "start": 0.627,
+    "end": 1.347
+   }
+  ]
+ }
+}

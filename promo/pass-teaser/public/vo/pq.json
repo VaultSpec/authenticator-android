@@ -1,0 +1,1066 @@
+{
+ "open": {
+  "file": "vo/pq_open_029d909c68.mp3",
+  "text": "Everything you keep online is locked with math.",
+  "duration": 2.647,
+  "words": [
+   {
+    "w": "Everything",
+    "start": 0.0,
+    "end": 0.453
+   },
+   {
+    "w": "you",
+    "start": 0.511,
+    "end": 0.58
+   },
+   {
+    "w": "keep",
+    "start": 0.65,
+    "end": 0.848
+   },
+   {
+    "w": "online",
+    "start": 0.917,
+    "end": 1.382
+   },
+   {
+    "w": "is",
+    "start": 1.416,
+    "end": 1.498
+   },
+   {
+    "w": "locked",
+    "start": 1.567,
+    "end": 1.788
+   },
+   {
+    "w": "with",
+    "start": 1.811,
+    "end": 1.916
+   },
+   {
+    "w": "math.",
+    "start": 1.974,
+    "end": 2.647
+   }
+  ]
+ },
+ "today": {
+  "file": "vo/pq_today_9d0b4773a9.mp3",
+  "text": "Today's locks, like RSA and elliptic curves, rest on problems an ordinary computer would need billions of years to solve.",
+  "duration": 6.594,
+  "words": [
+   {
+    "w": "Today's",
+    "start": 0.0,
+    "end": 0.395
+   },
+   {
+    "w": "locks,",
+    "start": 0.476,
+    "end": 0.859
+   },
+   {
+    "w": "like",
+    "start": 0.894,
+    "end": 1.033
+   },
+   {
+    "w": "RSA",
+    "start": 1.08,
+    "end": 1.672
+   },
+   {
+    "w": "and",
+    "start": 1.707,
+    "end": 1.788
+   },
+   {
+    "w": "elliptic",
+    "start": 1.834,
+    "end": 2.159
+   },
+   {
+    "w": "curves,",
+    "start": 2.206,
+    "end": 2.624
+   },
+   {
+    "w": "rest",
+    "start": 2.74,
+    "end": 2.961
+   },
+   {
+    "w": "on",
+    "start": 3.019,
+    "end": 3.1
+   },
+   {
+    "w": "problems",
+    "start": 3.17,
+    "end": 3.576
+   },
+   {
+    "w": "an",
+    "start": 3.611,
+    "end": 3.68
+   },
+   {
+    "w": "ordinary",
+    "start": 3.738,
+    "end": 4.075
+   },
+   {
+    "w": "computer",
+    "start": 4.122,
+    "end": 4.505
+   },
+   {
+    "w": "would",
+    "start": 4.54,
+    "end": 4.667
+   },
+   {
+    "w": "need",
+    "start": 4.702,
+    "end": 4.841
+   },
+   {
+    "w": "billions",
+    "start": 4.911,
+    "end": 5.352
+   },
+   {
+    "w": "of",
+    "start": 5.387,
+    "end": 5.433
+   },
+   {
+    "w": "years",
+    "start": 5.492,
+    "end": 5.689
+   },
+   {
+    "w": "to",
+    "start": 5.724,
+    "end": 5.782
+   },
+   {
+    "w": "solve.",
+    "start": 5.851,
+    "end": 6.594
+   }
+  ]
+ },
+ "quantum": {
+  "file": "vo/pq_quantum_ef12651faa.mp3",
+  "text": "Quantum computers work differently. Their qubits use superposition and interference to find hidden patterns.",
+  "duration": 5.944,
+  "words": [
+   {
+    "w": "Quantum",
+    "start": 0.0,
+    "end": 0.406
+   },
+   {
+    "w": "computers",
+    "start": 0.464,
+    "end": 0.882
+   },
+   {
+    "w": "work",
+    "start": 0.917,
+    "end": 1.068
+   },
+   {
+    "w": "differently.",
+    "start": 1.115,
+    "end": 1.579
+   },
+   {
+    "w": "Their",
+    "start": 1.66,
+    "end": 1.834
+   },
+   {
+    "w": "qubits",
+    "start": 1.881,
+    "end": 2.241
+   },
+   {
+    "w": "use",
+    "start": 2.299,
+    "end": 2.496
+   },
+   {
+    "w": "superposition",
+    "start": 2.531,
+    "end": 3.425
+   },
+   {
+    "w": "and",
+    "start": 3.495,
+    "end": 3.576
+   },
+   {
+    "w": "interference",
+    "start": 3.634,
+    "end": 4.377
+   },
+   {
+    "w": "to",
+    "start": 4.551,
+    "end": 4.667
+   },
+   {
+    "w": "find",
+    "start": 4.737,
+    "end": 4.923
+   },
+   {
+    "w": "hidden",
+    "start": 4.969,
+    "end": 5.155
+   },
+   {
+    "w": "patterns.",
+    "start": 5.201,
+    "end": 5.944
+   }
+  ]
+ },
+ "shor": {
+  "file": "vo/pq_shor_441aab76a6.mp3",
+  "text": "In 1994, Peter Shor showed that a large enough quantum computer could break those problems. Not in billions of years. In days.",
+  "duration": 8.452,
+  "words": [
+   {
+    "w": "In",
+    "start": 0.0,
+    "end": 0.151
+   },
+   {
+    "w": "1994,",
+    "start": 0.197,
+    "end": 1.207
+   },
+   {
+    "w": "Peter",
+    "start": 1.254,
+    "end": 1.509
+   },
+   {
+    "w": "Shor",
+    "start": 1.567,
+    "end": 1.788
+   },
+   {
+    "w": "showed",
+    "start": 1.858,
+    "end": 2.206
+   },
+   {
+    "w": "that",
+    "start": 2.45,
+    "end": 2.635
+   },
+   {
+    "w": "a",
+    "start": 2.682,
+    "end": 2.705
+   },
+   {
+    "w": "large",
+    "start": 2.798,
+    "end": 3.088
+   },
+   {
+    "w": "enough",
+    "start": 3.123,
+    "end": 3.32
+   },
+   {
+    "w": "quantum",
+    "start": 3.355,
+    "end": 3.692
+   },
+   {
+    "w": "computer",
+    "start": 3.75,
+    "end": 4.145
+   },
+   {
+    "w": "could",
+    "start": 4.203,
+    "end": 4.354
+   },
+   {
+    "w": "break",
+    "start": 4.389,
+    "end": 4.598
+   },
+   {
+    "w": "those",
+    "start": 4.644,
+    "end": 4.83
+   },
+   {
+    "w": "problems.",
+    "start": 4.876,
+    "end": 5.492
+   },
+   {
+    "w": "Not",
+    "start": 5.933,
+    "end": 6.118
+   },
+   {
+    "w": "in",
+    "start": 6.165,
+    "end": 6.223
+   },
+   {
+    "w": "billions",
+    "start": 6.293,
+    "end": 6.676
+   },
+   {
+    "w": "of",
+    "start": 6.722,
+    "end": 6.78
+   },
+   {
+    "w": "years.",
+    "start": 6.838,
+    "end": 7.349
+   },
+   {
+    "w": "In",
+    "start": 7.372,
+    "end": 7.535
+   },
+   {
+    "w": "days.",
+    "start": 7.616,
+    "end": 8.452
+   }
+  ]
+ },
+ "harvest": {
+  "file": "vo/pq_harvest_8e8ed74deb.mp3",
+  "text": "Machines that big don't exist yet. But attackers can harvest encrypted data today, and decrypt it later.",
+  "duration": 6.223,
+  "words": [
+   {
+    "w": "Machines",
+    "start": 0.0,
+    "end": 0.464
+   },
+   {
+    "w": "that",
+    "start": 0.488,
+    "end": 0.592
+   },
+   {
+    "w": "big",
+    "start": 0.639,
+    "end": 0.813
+   },
+   {
+    "w": "don't",
+    "start": 0.871,
+    "end": 1.033
+   },
+   {
+    "w": "exist",
+    "start": 1.068,
+    "end": 1.335
+   },
+   {
+    "w": "yet.",
+    "start": 1.382,
+    "end": 1.707
+   },
+   {
+    "w": "But",
+    "start": 2.032,
+    "end": 2.206
+   },
+   {
+    "w": "attackers",
+    "start": 2.241,
+    "end": 2.786
+   },
+   {
+    "w": "can",
+    "start": 2.833,
+    "end": 2.972
+   },
+   {
+    "w": "harvest",
+    "start": 3.042,
+    "end": 3.379
+   },
+   {
+    "w": "encrypted",
+    "start": 3.425,
+    "end": 3.878
+   },
+   {
+    "w": "data",
+    "start": 3.913,
+    "end": 4.191
+   },
+   {
+    "w": "today,",
+    "start": 4.249,
+    "end": 4.783
+   },
+   {
+    "w": "and",
+    "start": 4.841,
+    "end": 5.05
+   },
+   {
+    "w": "decrypt",
+    "start": 5.097,
+    "end": 5.468
+   },
+   {
+    "w": "it",
+    "start": 5.492,
+    "end": 5.55
+   },
+   {
+    "w": "later.",
+    "start": 5.596,
+    "end": 6.223
+   }
+  ]
+ },
+ "pq": {
+  "file": "vo/pq_pq_52d8f4a0f6.mp3",
+  "text": "Post-quantum cryptography is the fix: new locks, built on math that quantum computers can't shortcut.",
+  "duration": 6.455,
+  "words": [
+   {
+    "w": "Post-quantum",
+    "start": 0.0,
+    "end": 0.836
+   },
+   {
+    "w": "cryptography",
+    "start": 0.906,
+    "end": 1.509
+   },
+   {
+    "w": "is",
+    "start": 1.544,
+    "end": 1.614
+   },
+   {
+    "w": "the",
+    "start": 1.66,
+    "end": 1.73
+   },
+   {
+    "w": "fix:",
+    "start": 1.776,
+    "end": 2.183
+   },
+   {
+    "w": "new",
+    "start": 2.786,
+    "end": 2.949
+   },
+   {
+    "w": "locks,",
+    "start": 3.019,
+    "end": 3.332
+   },
+   {
+    "w": "built",
+    "start": 3.367,
+    "end": 3.576
+   },
+   {
+    "w": "on",
+    "start": 3.634,
+    "end": 3.727
+   },
+   {
+    "w": "math",
+    "start": 3.796,
+    "end": 4.156
+   },
+   {
+    "w": "that",
+    "start": 4.272,
+    "end": 4.447
+   },
+   {
+    "w": "quantum",
+    "start": 4.493,
+    "end": 4.865
+   },
+   {
+    "w": "computers",
+    "start": 4.923,
+    "end": 5.375
+   },
+   {
+    "w": "can't",
+    "start": 5.422,
+    "end": 5.619
+   },
+   {
+    "w": "shortcut.",
+    "start": 5.654,
+    "end": 6.455
+   }
+  ]
+ },
+ "lattice": {
+  "file": "vo/pq_lattice_c40ed8a76b.mp3",
+  "text": "Most are built on lattices. Find one secret point in a grid with hundreds of dimensions, hidden under noise. No known algorithm, classical or quantum, does it fast.",
+  "duration": 10.867,
+  "words": [
+   {
+    "w": "Most",
+    "start": 0.0,
+    "end": 0.313
+   },
+   {
+    "w": "are",
+    "start": 0.36,
+    "end": 0.453
+   },
+   {
+    "w": "built",
+    "start": 0.488,
+    "end": 0.685
+   },
+   {
+    "w": "on",
+    "start": 0.731,
+    "end": 0.813
+   },
+   {
+    "w": "lattices.",
+    "start": 0.906,
+    "end": 1.637
+   },
+   {
+    "w": "Find",
+    "start": 2.078,
+    "end": 2.357
+   },
+   {
+    "w": "one",
+    "start": 2.45,
+    "end": 2.717
+   },
+   {
+    "w": "secret",
+    "start": 2.775,
+    "end": 3.111
+   },
+   {
+    "w": "point",
+    "start": 3.17,
+    "end": 3.379
+   },
+   {
+    "w": "in",
+    "start": 3.425,
+    "end": 3.495
+   },
+   {
+    "w": "a",
+    "start": 3.529,
+    "end": 3.553
+   },
+   {
+    "w": "grid",
+    "start": 3.611,
+    "end": 3.936
+   },
+   {
+    "w": "with",
+    "start": 4.087,
+    "end": 4.284
+   },
+   {
+    "w": "hundreds",
+    "start": 4.4,
+    "end": 4.795
+   },
+   {
+    "w": "of",
+    "start": 4.83,
+    "end": 4.888
+   },
+   {
+    "w": "dimensions,",
+    "start": 4.946,
+    "end": 5.631
+   },
+   {
+    "w": "hidden",
+    "start": 5.805,
+    "end": 6.084
+   },
+   {
+    "w": "under",
+    "start": 6.142,
+    "end": 6.316
+   },
+   {
+    "w": "noise.",
+    "start": 6.385,
+    "end": 6.908
+   },
+   {
+    "w": "No",
+    "start": 7.512,
+    "end": 7.674
+   },
+   {
+    "w": "known",
+    "start": 7.709,
+    "end": 7.895
+   },
+   {
+    "w": "algorithm,",
+    "start": 7.953,
+    "end": 8.615
+   },
+   {
+    "w": "classical",
+    "start": 8.766,
+    "end": 9.265
+   },
+   {
+    "w": "or",
+    "start": 9.323,
+    "end": 9.392
+   },
+   {
+    "w": "quantum,",
+    "start": 9.439,
+    "end": 9.845
+   },
+   {
+    "w": "does",
+    "start": 9.868,
+    "end": 10.008
+   },
+   {
+    "w": "it",
+    "start": 10.054,
+    "end": 10.124
+   },
+   {
+    "w": "fast.",
+    "start": 10.159,
+    "end": 10.867
+   }
+  ]
+ },
+ "nist": {
+  "file": "vo/pq_nist_e74fd0897a.mp3",
+  "text": "In 2024, NIST made them standards. ML-KEM, to agree on keys. And ML-DSA, for signatures.",
+  "duration": 6.687,
+  "words": [
+   {
+    "w": "In",
+    "start": 0.0,
+    "end": 0.151
+   },
+   {
+    "w": "2024,",
+    "start": 0.209,
+    "end": 1.01
+   },
+   {
+    "w": "NIST",
+    "start": 1.045,
+    "end": 1.3
+   },
+   {
+    "w": "made",
+    "start": 1.358,
+    "end": 1.521
+   },
+   {
+    "w": "them",
+    "start": 1.544,
+    "end": 1.66
+   },
+   {
+    "w": "standards.",
+    "start": 1.718,
+    "end": 2.31
+   },
+   {
+    "w": "ML-KEM,",
+    "start": 2.368,
+    "end": 3.065
+   },
+   {
+    "w": "to",
+    "start": 3.1,
+    "end": 3.193
+   },
+   {
+    "w": "agree",
+    "start": 3.251,
+    "end": 3.471
+   },
+   {
+    "w": "on",
+    "start": 3.506,
+    "end": 3.576
+   },
+   {
+    "w": "keys.",
+    "start": 3.634,
+    "end": 4.005
+   },
+   {
+    "w": "And",
+    "start": 4.447,
+    "end": 4.598
+   },
+   {
+    "w": "ML-DSA,",
+    "start": 4.667,
+    "end": 5.584
+   },
+   {
+    "w": "for",
+    "start": 5.654,
+    "end": 5.782
+   },
+   {
+    "w": "signatures.",
+    "start": 5.828,
+    "end": 6.687
+   }
+  ]
+ },
+ "hybrid": {
+  "file": "vo/pq_hybrid_713e266b59.mp3",
+  "text": "The safest design is hybrid. Pair the new lock with a proven classic one, so an attacker has to break both.",
+  "duration": 6.92,
+  "words": [
+   {
+    "w": "The",
+    "start": 0.0,
+    "end": 0.163
+   },
+   {
+    "w": "safest",
+    "start": 0.244,
+    "end": 0.673
+   },
+   {
+    "w": "design",
+    "start": 0.731,
+    "end": 1.138
+   },
+   {
+    "w": "is",
+    "start": 1.184,
+    "end": 1.265
+   },
+   {
+    "w": "hybrid.",
+    "start": 1.335,
+    "end": 1.892
+   },
+   {
+    "w": "Pair",
+    "start": 2.334,
+    "end": 2.566
+   },
+   {
+    "w": "the",
+    "start": 2.624,
+    "end": 2.694
+   },
+   {
+    "w": "new",
+    "start": 2.752,
+    "end": 2.891
+   },
+   {
+    "w": "lock",
+    "start": 2.961,
+    "end": 3.193
+   },
+   {
+    "w": "with",
+    "start": 3.239,
+    "end": 3.344
+   },
+   {
+    "w": "a",
+    "start": 3.379,
+    "end": 3.413
+   },
+   {
+    "w": "proven",
+    "start": 3.46,
+    "end": 3.773
+   },
+   {
+    "w": "classic",
+    "start": 3.831,
+    "end": 4.261
+   },
+   {
+    "w": "one,",
+    "start": 4.354,
+    "end": 4.667
+   },
+   {
+    "w": "so",
+    "start": 4.946,
+    "end": 5.074
+   },
+   {
+    "w": "an",
+    "start": 5.132,
+    "end": 5.19
+   },
+   {
+    "w": "attacker",
+    "start": 5.224,
+    "end": 5.666
+   },
+   {
+    "w": "has",
+    "start": 5.724,
+    "end": 5.828
+   },
+   {
+    "w": "to",
+    "start": 5.875,
+    "end": 5.933
+   },
+   {
+    "w": "break",
+    "start": 5.979,
+    "end": 6.177
+   },
+   {
+    "w": "both.",
+    "start": 6.246,
+    "end": 6.92
+   }
+  ]
+ },
+ "pass": {
+  "file": "vo/pq_pass_19ad921124.mp3",
+  "text": "That's how VaultSpec Pass protects your vault. X-Wing pairs ML-KEM with a classic elliptic curve to guard your keys. ML-DSA signs. And AES-256 seals every item.",
+  "duration": 11.981,
+  "words": [
+   {
+    "w": "That's",
+    "start": 0.0,
+    "end": 0.29
+   },
+   {
+    "w": "how",
+    "start": 0.325,
+    "end": 0.441
+   },
+   {
+    "w": "VaultSpec",
+    "start": 0.522,
+    "end": 0.998
+   },
+   {
+    "w": "Pass",
+    "start": 1.057,
+    "end": 1.3
+   },
+   {
+    "w": "protects",
+    "start": 1.347,
+    "end": 1.683
+   },
+   {
+    "w": "your",
+    "start": 1.718,
+    "end": 1.811
+   },
+   {
+    "w": "vault.",
+    "start": 1.846,
+    "end": 2.206
+   },
+   {
+    "w": "X-Wing",
+    "start": 2.647,
+    "end": 3.146
+   },
+   {
+    "w": "pairs",
+    "start": 3.204,
+    "end": 3.506
+   },
+   {
+    "w": "ML-KEM",
+    "start": 3.587,
+    "end": 4.238
+   },
+   {
+    "w": "with",
+    "start": 4.296,
+    "end": 4.423
+   },
+   {
+    "w": "a",
+    "start": 4.458,
+    "end": 4.481
+   },
+   {
+    "w": "classic",
+    "start": 4.551,
+    "end": 5.039
+   },
+   {
+    "w": "elliptic",
+    "start": 5.132,
+    "end": 5.573
+   },
+   {
+    "w": "curve",
+    "start": 5.642,
+    "end": 5.933
+   },
+   {
+    "w": "to",
+    "start": 5.956,
+    "end": 6.002
+   },
+   {
+    "w": "guard",
+    "start": 6.049,
+    "end": 6.211
+   },
+   {
+    "w": "your",
+    "start": 6.246,
+    "end": 6.351
+   },
+   {
+    "w": "keys.",
+    "start": 6.397,
+    "end": 6.908
+   },
+   {
+    "w": "ML-DSA",
+    "start": 7.349,
+    "end": 8.15
+   },
+   {
+    "w": "signs.",
+    "start": 8.231,
+    "end": 8.696
+   },
+   {
+    "w": "And",
+    "start": 8.94,
+    "end": 9.137
+   },
+   {
+    "w": "AES-256",
+    "start": 9.23,
+    "end": 10.681
+   },
+   {
+    "w": "seals",
+    "start": 10.89,
+    "end": 11.192
+   },
+   {
+    "w": "every",
+    "start": 11.238,
+    "end": 11.401
+   },
+   {
+    "w": "item.",
+    "start": 11.447,
+    "end": 11.981
+   }
+  ]
+ },
+ "outro": {
+  "file": "vo/pq_outro_b259666894.mp3",
+  "text": "Safe today. Safe tomorrow. VaultSpec Pass.",
+  "duration": 3.065,
+  "words": [
+   {
+    "w": "Safe",
+    "start": 0.0,
+    "end": 0.348
+   },
+   {
+    "w": "today.",
+    "start": 0.383,
+    "end": 0.813
+   },
+   {
+    "w": "Safe",
+    "start": 0.964,
+    "end": 1.219
+   },
+   {
+    "w": "tomorrow.",
+    "start": 1.242,
+    "end": 1.637
+   },
+   {
+    "w": "VaultSpec",
+    "start": 1.962,
+    "end": 2.426
+   },
+   {
+    "w": "Pass.",
+    "start": 2.496,
+    "end": 3.065
+   }
+  ]
+ },
+ "visit": {
+  "file": "vo/pq_visit_dd78fc7042.mp3",
+  "text": "Visit vaultspec dot me.",
+  "duration": 1.579,
+  "words": [
+   {
+    "w": "Visit",
+    "start": 0.0,
+    "end": 0.325
+   },
+   {
+    "w": "vaultspec",
+    "start": 0.372,
+    "end": 0.801
+   },
+   {
+    "w": "dot",
+    "start": 0.871,
+    "end": 1.01
+   },
+   {
+    "w": "me.",
+    "start": 1.068,
+    "end": 1.579
+   }
+  ]
+ }
+}
