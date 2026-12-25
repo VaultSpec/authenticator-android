@@ -20,7 +20,6 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.compose.ui.graphics.Color
 import android.content.Intent
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.text.font.FontFamily
 import com.vaultspec.authenticator.ui.component.GroupCard
 import com.vaultspec.authenticator.ui.component.PillChip
 import com.vaultspec.authenticator.ui.component.VaultSwitch
@@ -36,6 +35,7 @@ import com.vaultspec.authenticator.ui.component.TintedButton
 import com.vaultspec.authenticator.ui.component.VaultScreen
 import com.vaultspec.authenticator.ui.component.VaultTextField
 import com.vaultspec.authenticator.ui.theme.VaultSpecDimens
+import com.vaultspec.authenticator.ui.theme.mono
 
 @Composable
 fun AccountScreen(
@@ -234,6 +234,7 @@ private fun EnterCodeContent(state: AccountUiState, viewModel: AccountViewModel)
             value = state.code,
             onValueChange = viewModel::onCodeChange,
             label = "Verification Code",
+            monospace = true,
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword, imeAction = ImeAction.Done),
         )
 
@@ -288,6 +289,7 @@ private fun ResetPasswordContent(state: AccountUiState, viewModel: AccountViewMo
         value = state.code,
         onValueChange = viewModel::onCodeChange,
         label = "Code from the Email",
+        monospace = true,
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword, imeAction = ImeAction.Next),
     )
 
@@ -371,6 +373,7 @@ private fun RecoverContent(state: AccountUiState, viewModel: AccountViewModel) {
         value = state.recoveryKeyInput,
         onValueChange = viewModel::onRecoveryKeyChange,
         label = "Recovery Key",
+        monospace = true,
         placeholder = "XXXX-XXXX-XXXX-…",
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Ascii, imeAction = ImeAction.Next),
     )
@@ -381,6 +384,7 @@ private fun RecoverContent(state: AccountUiState, viewModel: AccountViewModel) {
             value = state.code,
             onValueChange = viewModel::onCodeChange,
             label = "Code from Your Recovery Email",
+            monospace = true,
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword, imeAction = ImeAction.Next),
         )
     }
@@ -456,7 +460,7 @@ private fun RecoveryKitContent(state: AccountUiState, viewModel: AccountViewMode
     GroupCard {
         Text(
             text = key,
-            style = MaterialTheme.typography.titleMedium.copy(fontFamily = FontFamily.Monospace),
+            style = MaterialTheme.typography.titleMedium.mono(),
             color = MaterialTheme.colorScheme.onSurface,
             modifier = Modifier.padding(16.dp),
         )

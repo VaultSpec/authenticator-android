@@ -22,7 +22,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -124,12 +123,7 @@ fun TokenCard(
         ) {
             Text(
                 text = if (isRevealed) formatCode(code) else hiddenDots(code.length),
-                style = MaterialTheme.typography.displayMedium.copy(
-                    fontSize = 40.sp,
-                    fontWeight = FontWeight.SemiBold,
-                    fontFeatureSettings = "tnum",
-                    letterSpacing = (-0.5).sp,
-                ),
+                style = MaterialTheme.typography.displayMedium.copy(fontSize = 36.sp),
                 color = codeColor,
                 maxLines = 1,
                 softWrap = false,

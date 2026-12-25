@@ -36,6 +36,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import com.vaultspec.authenticator.ui.theme.LocalVaultSpecColors
 import com.vaultspec.authenticator.ui.theme.VaultSpecDimens
+import com.vaultspec.authenticator.ui.theme.mono
 
 // ── Buttons ──
 
@@ -206,6 +207,7 @@ fun VaultTextField(
     modifier: Modifier = Modifier,
     placeholder: String? = null,
     isPassword: Boolean = false,
+    monospace: Boolean = isPassword,
     onSurface: Boolean = false,
     keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
 ) {
@@ -225,7 +227,7 @@ fun VaultTextField(
         label = { Text(label) },
         placeholder = placeholder?.let { { Text(it) } },
         singleLine = true,
-        textStyle = MaterialTheme.typography.bodyLarge,
+        textStyle = MaterialTheme.typography.bodyLarge.let { if (monospace) it.mono() else it },
         visualTransformation = if (isPassword && !visible) PasswordVisualTransformation()
             else VisualTransformation.None,
         trailingIcon = if (isPassword) {

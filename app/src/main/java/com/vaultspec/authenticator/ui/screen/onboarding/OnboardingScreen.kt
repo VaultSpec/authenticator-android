@@ -54,7 +54,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.vaultspec.authenticator.ui.theme.Inter
 import com.vaultspec.authenticator.ui.theme.LocalVaultSpecColors
 import kotlinx.coroutines.launch
 import kotlin.math.abs
