@@ -91,6 +91,7 @@ fun AddAccountScreen(
                 value = state.secret,
                 onValueChange = viewModel::onSecretChange,
                 label = "Secret Key",
+                monospace = true,
                 placeholder = "e.g., JBSWY3DPEHPK3PXP",
             )
 
