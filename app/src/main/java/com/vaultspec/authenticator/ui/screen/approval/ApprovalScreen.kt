@@ -14,6 +14,8 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.contentDescription
@@ -131,7 +133,8 @@ private fun ApprovalScreen(
                     PrimaryButton(text = "Close", onClick = onClose)
                 }
                 else -> {
-                    HeroIcon(icon = AppIcons.ShieldCheck)
+                    val (productIcon, productColor) = productLook(request.product)
+                    HeroIcon(icon = productIcon, color = productColor)
                     Spacer(Modifier.height(20.dp))
                     Title("Sign in to ${request.app}?")
                     Spacer(Modifier.height(8.dp))
@@ -247,4 +250,13 @@ fun confirmWithDevice(activity: FragmentActivity, onSuccess: () -> Unit, onError
             .setAllowedAuthenticators(deviceAuthenticators)
             .build()
     )
+}
+
+/** The icon and colour of the product being signed in to, so Mail, Drive and Pass requests look different at a glance. */
+@Composable
+private fun productLook(product: String?): Pair<ImageVector, Color> = when (product) {
+    "mail" -> AppIcons.Mail to Color(0xFFD83A16)
+    "drive" -> AppIcons.Folder to Color(0xFF0E8F86)
+    "account" -> AppIcons.User to MaterialTheme.colorScheme.primary
+    else -> AppIcons.Key to Color(0xFFD83A16)
 }

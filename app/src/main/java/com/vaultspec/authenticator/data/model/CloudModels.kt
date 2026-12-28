@@ -63,6 +63,8 @@ data class CloudSignInRequest(
     @SerializedName("id") val id: String,
     @SerializedName("choices") val choices: List<Int>,
     @SerializedName("app") val app: String,
+    /** Which product is signing in: pass, mail, drive or account. Missing from older servers: Pass. */
+    @SerializedName("product") val product: String? = null,
     @SerializedName("createdAt") val createdAt: String,
     @SerializedName("expiresAt") val expiresAt: String,
 )
